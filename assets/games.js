@@ -19,9 +19,7 @@
     Object.keys(panels).forEach(function (key) { panels[key].hidden = key !== name; });
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
-    /* Tic-tac-toe: the close control stays disabled until the player wins.
-       Escape still closes, as an accessibility escape hatch. */
-    closeBtn.disabled = name === "ttt";
+    closeBtn.disabled = false;
     if (name === "snake") drawSnake();
     if (name === "ttt") { newTttGame(); tttCells[0].focus(); }
     else closeBtn.focus();
@@ -40,7 +38,7 @@
   });
   closeBtn.addEventListener("click", closeEgg);
   overlay.addEventListener("click", function (event) {
-    if (event.target === overlay && !closeBtn.disabled) closeEgg();
+    if (event.target === overlay) closeEgg();
   });
   document.addEventListener("keydown", function (event) {
     if (overlay.hidden) return;
@@ -384,7 +382,7 @@
     cancelTttMove();
     tttBoard = [null, null, null, null, null, null, null, null, null];
     tttOver = false;
-    closeBtn.disabled = current === "ttt";
+    closeBtn.disabled = false;
     tttStatus.textContent = "Win to close.";
     paintTtt();
   }
