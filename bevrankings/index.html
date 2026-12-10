@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <title>Bev Rankings — Cameron's Homepage</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 18px 10px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        background-color: #000033;
+        background-image:
+          radial-gradient(1.5px 1.5px at 22px 34px, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 130px 90px, #cfe4ff 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 210px 18px, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 70px 160px, #ffe9f4 50%, transparent 51%),
+          radial-gradient(1px 1px at 280px 140px, #fff 50%, transparent 51%),
+          radial-gradient(2px 2px at 340px 60px, #fff8d6 50%, transparent 51%);
+        background-size: 380px 200px;
+        font-family: Verdana, Geneva, Arial, sans-serif;
+        color: #111;
+      }
+      .window {
+        max-width: 760px;
+        margin: 0 auto;
+        background: #c0c0c0;
+        border: 3px outset #e8e8e8;
+        padding: 4px;
+        box-shadow: 6px 6px 0 rgba(0,0,0,.45);
+      }
+      .titlebar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #fff; font-weight: bold; font-size: 15px;
+        padding: 5px 6px 5px 10px;
+      }
+      .titlebar .btns { display: flex; gap: 3px; }
+      .titlebar .btns span {
+        width: 22px; height: 20px; display: grid; place-items: center;
+        background: #c0c0c0; color: #000; border: 2px outset #e8e8e8;
+        font-size: 12px; line-height: 1;
+      }
+      .page {
+        background: #ffffe8;
+        border: 2px inset #e8e8e8;
+        padding: 16px 18px 22px;
+        margin-top: 4px;
+      }
+      .marquee {
+        background: #000; color: #33ff66; border: 2px inset #888;
+        font-family: "Courier New", monospace; font-size: 15px;
+        padding: 7px 0; margin-bottom: 16px; white-space: nowrap; overflow: hidden;
+      }
+      .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .home-btn {
+        display: inline-block; min-height: 36px; padding: 8px 22px;
+        background: #c0c0c0; border: 3px outset #e8e8e8;
+        color: #000; font-weight: bold; font-size: 16px; text-decoration: none;
+      }
+      .home-btn:active { border-style: inset; }
+      .updated { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 15px; }
+      .kicker { text-align: center; letter-spacing: .35em; color: #000080; font-size: 14px; margin: 26px 0 2px; }
+      h1 {
+        text-align: center; margin: 0;
+        font-family: "Times New Roman", Times, serif;
+        font-size: clamp(40px, 9vw, 62px); color: #000080;
+        text-shadow: 3px 3px 0 #a8c8ec;
+      }
+      .subtitle { text-align: center; font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 21px; margin: 4px 0 18px; }
+      .rainbow { height: 6px; margin: 0 0 20px; background: linear-gradient(90deg,#f00,#ff7f00,#ff0,#0c0,#00f,#4b0082,#9400d3); }
+      .section-bar {
+        background: #000080; color: #fff; font-weight: bold; font-size: 19px;
+        padding: 7px 12px; margin: 26px -6px 0;
+      }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 4px; }
+      .stat { background: #eaf2fd; border: 2px inset #b9cbe4; text-align: center; padding: 14px 6px 12px; }
+      .stat b { display: block; font-family: "Times New Roman", Times, serif; font-size: 34px; color: #000080; line-height: 1.1; }
+      .stat span { font-weight: bold; font-size: 14px; }
+      .latest {
+        display: flex; gap: 16px; margin-top: 14px;
+        background: #eaf2fd; border: 2px inset #b9cbe4; padding: 14px;
+      }
+      .latest img { width: 132px; height: 132px; object-fit: cover; border: 2px inset #b9cbe4; background: #fff; flex: none; }
+      .latest .date { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 14px; }
+      .latest h2 { font-family: "Times New Roman", Times, serif; color: #000080; font-size: 28px; margin: 4px 0 2px; line-height: 1.15; }
+      .latest .meta { font-size: 14px; color: #333; }
+      .latest .note { font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 17px; margin: 8px 0 0; }
+      .stars { color: #e8a200; letter-spacing: 2px; font-size: 18px; white-space: nowrap; }
+      .elo-chip {
+        display: inline-block; margin-top: 8px; padding: 3px 9px;
+        background: #ffd7e8; border: 2px outset #ffeef6;
+        font-family: "Courier New", monospace; font-weight: bold; font-size: 13px;
+      }
+      .rows { margin-top: 6px; }
+      .row {
+        display: grid; grid-template-columns: 38px 48px 1fr auto; align-items: center; gap: 12px;
+        padding: 8px 6px; border-bottom: 1px dotted #999;
+      }
+      .row:last-child { border-bottom: none; }
+      .rank-num { font-family: "Times New Roman", Times, serif; font-weight: bold; font-size: 24px; color: #000080; text-align: center; }
+      .rank-num.champ { color: #c00; }
+      .row img { width: 48px; height: 48px; object-fit: cover; border: 2px inset #ccc; background: #fff; }
+      .row .name { font-weight: bold; font-size: 15px; line-height: 1.3; }
+      .row .sub { font-size: 12.5px; color: #555; margin-top: 2px; }
+      .row .side { text-align: right; }
+      .row .side .stars { font-size: 15px; display: block; }
+      .row .elo { font-family: "Courier New", monospace; font-weight: bold; font-size: 13px; color: #000080; }
+      .diary-row { grid-template-columns: 48px 1fr auto; }
+      .diary-row .date { font-family: "Courier New", monospace; font-size: 12.5px; color: #c00; font-weight: bold; }
+      .status { text-align: center; font-family: "Courier New", monospace; font-size: 15px; padding: 28px 10px; }
+      .status a { color: #0000cc; }
+      footer { text-align: center; margin-top: 28px; font-size: 13px; color: #444; }
+      footer a { color: #0000cc; display: inline-block; padding: 8px 4px; }
+      @media (max-width: 540px) {
+        .page { padding: 14px 12px 20px; }
+        .latest { flex-direction: column; }
+        .latest img { width: 100%; height: 190px; }
+        .stat b { font-size: 26px; }
+        .row { grid-template-columns: 30px 44px 1fr; }
+        .row .side { grid-column: 3; text-align: left; }
+        .row .side .stars { display: inline; margin-right: 8px; }
+        .diary-row { grid-template-columns: 44px 1fr; }
+        .diary-row .side { grid-column: 2; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="titlebar">
+        <span>Cameron's Homepage</span>
+        <span class="btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+      </div>
+      <div class="page">
+        <div class="marquee"><marquee id="marquee" scrollamount="5">★ bev rankings ★ every sip, rated ★</marquee></div>
+
+        <div class="toprow">
+          <a class="home-btn" href="/">← home</a>
+          <span class="updated" id="updated"></span>
+        </div>
+
+        <p class="kicker">~ NOW SIPPING ~</p>
+        <h1>Bev Rankings</h1>
+        <p class="subtitle">every sip, rated &amp; ranked</p>
+        <div class="rainbow"></div>
+
+        <div id="content">
+          <p class="status">pouring the rankings…</p>
+        </div>
+
+        <footer>
+          <a href="https://bevrankings.com">bevrankings.com</a> · thanks for stopping by ★
+        </footer>
+      </div>
+    </div>
+
+    <script>
+      // Single source of truth: bevrankings.com. This page only mirrors it.
+      var DATA_URL = "https://bevrankings.com/data.json";
+      var IMG_BASE = "https://bevrankings.com/";
+
+      // TODO: move ELO into data.json (entry.elo) so this map can be deleted.
+      // Copied from https://bevrankings.com/app.js (ELO_SEED).
+      var ELO_SEED = {
+        "fresca-citrus-2026-12-01": 1532,
+        "v8-energy-peach-mango-2026-11-28": 1524,
+        "sparkling-ice-black-raspberry-2026-11-28": 1516,
+        "great-value-strawberry-kiwi-electrolyte-mix-2026-12-07": 1512,
+        "diet-dr-pepper-2026-12-07": 1510,
+        "sparkling-ice-orange-mango-2026-11-28": 1508,
+        "sparkling-ice-strawberry-watermelon-2026-12-04": 1428,
+        "yuengling-traditional-lager-2026-11-28": 1424,
+        "rationale-japanese-style-dry-2026-12-04": 1422,
+        "sparkling-ice-lemon-lime-2026-12-02": 1420,
+        "sparkling-ice-kiwi-strawberry-2026-11-28": 1416,
+        "sierra-nevada-hazy-little-thing-2026-12-07": 1414,
+        "sparkling-ice-cherry-limeade-2026-11-28": 1410,
+        "vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08": 1407,
+        "twinings-chai-2026-12-01": 1404,
+        "coke-zero-cherry-2026-12-01": 1350,
+        "office-ice-water-2026-12-02": 1319,
+        "twinings-green-tea-2026-12-08": 1300,
+        "coors-light-2026-12-07": 1054,
+        "bud-light-next-2026-12-01": 1050
+      };
+
+      function eloOf(e) {
+        if (typeof e.elo === "number") return e.elo;
+        return ELO_SEED[e.id];
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function stars(rating) {
+        var full = Math.floor(rating), half = rating - full >= 0.5, out = "";
+        for (var i = 0; i < full; i++) out += "★";
+        if (half) out += "½";
+        for (var j = 0; j < 5 - full - (half ? 1 : 0); j++) out += "☆";
+        return out;
+      }
+      function imgSrc(e) { return IMG_BASE + e.image; }
+
+      function render(entries) {
+        var ranked = entries.slice().sort(function (a, b) {
+          var ea = eloOf(a), eb = eloOf(b);
+          if (ea != null && eb != null && eb !== ea) return eb - ea;
+          if (ea != null && eb == null) return -1;
+          if (ea == null && eb != null) return 1;
+          return b.rating - a.rating || b.date.localeCompare(a.date);
+        });
+        var rankOf = {};
+        ranked.forEach(function (e, i) { rankOf[e.id] = i + 1; });
+
+        var diary = entries.slice().sort(function (a, b) {
+          return b.date.localeCompare(a.date) || entries.indexOf(a) - entries.indexOf(b);
+        });
+        var latest = diary[0];
+        var avg = entries.reduce(function (s, e) { return s + e.rating; }, 0) / entries.length;
+        var perfect = entries.filter(function (e) { return e.rating === 5; }).length;
+
+        document.getElementById("updated").textContent = "Last sip " + latest.dateLabel.replace(/^\w+, /, "");
+        document.getElementById("marquee").textContent =
+          "★ bev rankings ★ " + entries.length + " drinks logged ★ #1 right now: " +
+          ranked[0].fullName + " (ELO " + eloOf(ranked[0]) + ") ★ latest sip: " + latest.fullName + " ★";
+
+        var html = "";
+        html += '<div class="stats">' +
+          '<div class="stat"><b>' + entries.length + '</b><span>drinks logged</span></div>' +
+          '<div class="stat"><b>' + avg.toFixed(1) + ' ★</b><span>average rating</span></div>' +
+          '<div class="stat"><b>' + perfect + '</b><span>perfect 5★</span></div></div>';
+
+        html += '<div class="section-bar">Latest Sip</div>';
+        html += '<div class="latest">' +
+          '<img src="' + esc(imgSrc(latest)) + '" alt="' + esc(latest.imageAlt || latest.fullName) + '">' +
+          '<div><div class="date">' + esc(latest.dateLabel) + '</div>' +
+          '<h2>' + esc(latest.fullName) + '</h2>' +
+          '<div class="meta">by ' + esc(latest.brand) + ' · ' + esc(latest.category) + '</div>' +
+          '<div class="stars" aria-label="Rated ' + latest.rating + ' out of 5 stars">' + stars(latest.rating) + '</div>' +
+          '<span class="elo-chip">STACK #' + rankOf[latest.id] + ' · ELO ' + (eloOf(latest) != null ? eloOf(latest) : "—") + '</span>' +
+          (latest.note ? '<p class="note">“' + esc(latest.note) + '”</p>' : '') +
+          '</div></div>';
+
+        html += '<div class="section-bar">Stack Rankings</div><div class="rows">';
+        ranked.forEach(function (e, i) {
+          html += '<div class="row">' +
+            '<span class="rank-num' + (i === 0 ? " champ" : "") + '">' + (i + 1) + '</span>' +
+            '<img src="' + esc(imgSrc(e)) + '" alt="" loading="lazy">' +
+            '<div><div class="name">' + esc(e.fullName) + '</div>' +
+            '<div class="sub">' + esc(e.category) + ' · ' + esc(e.dateLabel) + '</div></div>' +
+            '<div class="side"><span class="stars" aria-label="Rated ' + e.rating + ' out of 5 stars">' + stars(e.rating) + '</span>' +
+            '<span class="elo">ELO ' + (eloOf(e) != null ? eloOf(e) : "—") + '</span></div></div>';
+        });
+        html += '</div>';
+
+        html += '<div class="section-bar">The Diary</div><div class="rows">';
+        diary.forEach(function (e) {
+          html += '<div class="row diary-row">' +
+            '<img src="' + esc(imgSrc(e)) + '" alt="" loading="lazy">' +
+            '<div><div class="date">' + esc(e.dateLabel) + '</div>' +
+            '<div class="name">' + esc(e.fullName) + '</div>' +
+            (e.note ? '<div class="sub">“' + esc(e.note) + '”</div>' : '') + '</div>' +
+            '<div class="side"><span class="stars" aria-label="Rated ' + e.rating + ' out of 5 stars">' + stars(e.rating) + '</span>' +
+            '<span class="elo">#' + rankOf[e.id] + ' · ELO ' + (eloOf(e) != null ? eloOf(e) : "—") + '</span></div></div>';
+        });
+        html += '</div>';
+
+        document.getElementById("content").innerHTML = html;
+      }
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var m = document.getElementById("marquee");
+        if (m && m.stop) m.stop();
+      }
+
+      fetch(DATA_URL)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(render)
+        .catch(function () {
+          document.getElementById("content").innerHTML =
+            '<p class="status">couldn\'t pour the rankings just now —<br>' +
+            'see them at <a href="https://bevrankings.com">bevrankings.com</a></p>';
+        });
+    </script>
+  </body>
+</html>
