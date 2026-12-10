@@ -163,11 +163,14 @@
     </div>
 
     <script>
-      // Single source of truth: bevrankings.com. This page only mirrors it.
+      // Single source of truth: Supabase (Cameron's @ckoz37 profile).
+      // Falls back to bevrankings.com/data.json if Supabase is unreachable.
       var DATA_URL = "https://bevrankings.com/data.json";
+      var SUPABASE_URL = "https://gzxtmdoukkajxbnltcqz.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb";
       var IMG_BASE = "https://bevrankings.com/";
 
-      // TODO: move ELO into data.json (entry.elo) so this map can be deleted.
+      // Fallback only: ELO seeds for data.json entries, which carry no elo.
       // Copied from https://bevrankings.com/app.js (ELO_SEED).
       var ELO_SEED = {
         "fresca-citrus-2026-12-01": 1532,
@@ -208,7 +211,7 @@
         for (var j = 0; j < 5 - full - (half ? 1 : 0); j++) out += "☆";
         return out;
       }
-      function imgSrc(e) { return IMG_BASE + e.image; }
+      function imgSrc(e) { return /^https?:\/\//.test(e.image || "") ? e.image : IMG_BASE + e.image; }
 
       function render(entries) {
         var ranked = entries.slice().sort(function (a, b) {
@@ -244,7 +247,7 @@
           '<img src="' + esc(imgSrc(latest)) + '" alt="' + esc(latest.imageAlt || latest.fullName) + '">' +
           '<div><div class="date">' + esc(latest.dateLabel) + '</div>' +
           '<h2>' + esc(latest.fullName) + '</h2>' +
-          '<div class="meta">by ' + esc(latest.brand) + ' · ' + esc(latest.category) + '</div>' +
+          (latest.brand || latest.category ? '<div class="meta">' + esc([latest.brand ? "by " + latest.brand : "", latest.category || ""].filter(Boolean).join(" · ")) + '</div>' : '') +
           '<div class="stars" aria-label="Rated ' + latest.rating + ' out of 5 stars">' + stars(latest.rating) + '</div>' +
           '<span class="elo-chip">STACK #' + rankOf[latest.id] + ' · ELO ' + (eloOf(latest) != null ? eloOf(latest) : "—") + '</span>' +
           (latest.note ? '<p class="note">“' + esc(latest.note) + '”</p>' : '') +
@@ -258,7 +261,7 @@
             '<span class="rank-num' + (i === 0 ? " champ" : "") + '">' + (i + 1) + '</span>' +
             '<img src="' + esc(imgSrc(e)) + '" alt="" loading="lazy">' +
             '<div><div class="name">' + esc(e.fullName) + '</div>' +
-            '<div class="sub">' + esc(e.category) + ' · ' + esc(e.dateLabel) + '</div></div>' +
+            '<div class="sub">' + esc([e.category || "", e.dateLabel].filter(Boolean).join(" · ")) + '</div></div>' +
             '<div class="side"><span class="stars" aria-label="Rated ' + e.rating + ' out of 5 stars">' + stars(e.rating) + '</span>' +
             '<span class="elo">ELO ' + (eloOf(e) != null ? eloOf(e) : "—") + '</span></div></div>';
         });
@@ -284,8 +287,42 @@
         if (m && m.stop) m.stop();
       }
 
-      fetch(DATA_URL)
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      function sbFetch(path) {
+        return fetch(SUPABASE_URL + path, {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
+        }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      }
+      function dateLabel(iso) {
+        var d = new Date(iso + "T12:00:00");
+        return d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+      }
+      function loadSupabase() {
+        return sbFetch("/rest/v1/profiles?username=eq.ckoz37&select=id")
+          .then(function (profs) {
+            if (!profs.length) throw new Error("no profile");
+            return sbFetch("/rest/v1/drinks?user_id=eq." + profs[0].id +
+              "&select=id,name,stars,elo,photo_url,drank_on,created_at,note&order=elo.desc");
+          })
+          .then(function (rows) {
+            if (!rows.length) throw new Error("no drinks");
+            return rows.map(function (r) {
+              var date = r.drank_on || (r.created_at || "").slice(0, 10);
+              return {
+                id: r.id, fullName: r.name, brand: "", category: "",
+                rating: Number(r.stars) || 0, elo: r.elo, date: date,
+                dateLabel: dateLabel(date), image: r.photo_url || "",
+                imageAlt: r.name, note: r.note || ""
+              };
+            });
+          });
+      }
+      function loadFallback() {
+        return fetch(DATA_URL)
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+      }
+
+      loadSupabase()
+        .catch(loadFallback)
         .then(render)
         .catch(function () {
           document.getElementById("content").innerHTML =
