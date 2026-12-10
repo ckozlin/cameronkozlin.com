@@ -94,6 +94,8 @@
         background: #ffd7e8; border: 2px outset #ffeef6;
         font-family: "Courier New", monospace; font-weight: bold; font-size: 13px;
       }
+      .section-link { margin: 6px 0 0; font-size: 14px; }
+      .section-link a { color: #0000cc; display: inline-block; padding: 6px 2px; }
       .rows { margin-top: 6px; }
       .row {
         display: grid; grid-template-columns: 38px 48px 1fr auto; align-items: center; gap: 12px;
@@ -244,7 +246,9 @@
           (latest.note ? '<p class="note">“' + esc(latest.note) + '”</p>' : '') +
           '</div></div>';
 
-        html += '<div class="section-bar">Stack Rankings</div><div class="rows">';
+        html += '<div class="section-bar">Stack Rankings</div>' +
+          '<p class="section-link"><a href="https://bevrankings.com">full rankings at bevrankings.com →</a></p>' +
+          '<div class="rows">';
         ranked.forEach(function (e, i) {
           html += '<div class="row">' +
             '<span class="rank-num' + (i === 0 ? " champ" : "") + '">' + (i + 1) + '</span>' +
