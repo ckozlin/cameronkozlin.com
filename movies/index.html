@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+    <title>Movies — Cameron's Homepage</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 18px 10px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        background-color: #000033;
+        background-image:
+          radial-gradient(1.5px 1.5px at 22px 34px, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 130px 90px, #cfe4ff 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 210px 18px, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 70px 160px, #ffe9f4 50%, transparent 51%),
+          radial-gradient(1px 1px at 280px 140px, #fff 50%, transparent 51%),
+          radial-gradient(2px 2px at 340px 60px, #fff8d6 50%, transparent 51%);
+        background-size: 380px 200px;
+        font-family: Verdana, Geneva, Arial, sans-serif;
+        color: #111;
+      }
+      .window {
+        max-width: 760px;
+        margin: 0 auto;
+        background: #c0c0c0;
+        border: 3px outset #e8e8e8;
+        padding: 4px;
+        box-shadow: 6px 6px 0 rgba(0,0,0,.45);
+      }
+      .titlebar {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #fff; font-weight: bold; font-size: 15px;
+        padding: 5px 6px 5px 10px;
+      }
+      .titlebar .btns { display: flex; gap: 3px; }
+      .titlebar .btns span {
+        width: 22px; height: 20px; display: grid; place-items: center;
+        background: #c0c0c0; color: #000; border: 2px outset #e8e8e8;
+        font-size: 12px; line-height: 1;
+      }
+      .page {
+        background: #ffffe8;
+        border: 2px inset #e8e8e8;
+        padding: 16px 18px 22px;
+        margin-top: 4px;
+      }
+      .marquee {
+        background: #000; color: #33ff66; border: 2px inset #888;
+        font-family: "Courier New", monospace; font-size: 15px;
+        padding: 7px 0; margin-bottom: 16px; white-space: nowrap; overflow: hidden;
+      }
+      .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .home-btn {
+        display: inline-block; min-height: 36px; padding: 8px 22px;
+        background: #c0c0c0; border: 3px outset #e8e8e8;
+        color: #000; font-weight: bold; font-size: 16px; text-decoration: none;
+      }
+      .home-btn:active { border-style: inset; }
+      .updated { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 15px; }
+      .kicker { text-align: center; letter-spacing: .35em; color: #000080; font-size: 14px; margin: 26px 0 2px; }
+      h1 {
+        text-align: center; margin: 0;
+        font-family: "Times New Roman", Times, serif;
+        font-size: clamp(40px, 9vw, 62px); color: #000080;
+        text-shadow: 3px 3px 0 #a8c8ec;
+      }
+      .subtitle { text-align: center; font-family: "Times New Roman", Times, serif; font-style: italic; font-size: 21px; margin: 4px 0 18px; }
+      .rainbow { height: 6px; margin: 0 0 20px; background: linear-gradient(90deg,#f00,#ff7f00,#ff0,#0c0,#00f,#4b0082,#9400d3); }
+      .section-bar {
+        background: #000080; color: #fff; font-weight: bold; font-size: 19px;
+        padding: 7px 12px; margin: 26px -6px 0;
+      }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 4px; }
+      .stat { background: #eaf2fd; border: 2px inset #b9cbe4; text-align: center; padding: 14px 6px 12px; }
+      .stat b { display: block; font-family: "Times New Roman", Times, serif; font-size: 34px; color: #000080; line-height: 1.1; }
+      .stat span { font-weight: bold; font-size: 14px; }
+      .latest {
+        display: flex; gap: 16px; margin-top: 14px;
+        background: #eaf2fd; border: 2px inset #b9cbe4; padding: 14px;
+      }
+      .latest img { width: 110px; aspect-ratio: 2/3; object-fit: cover; border: 2px inset #b9cbe4; background: #fff; flex: none; }
+      .latest .date { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 14px; }
+      .latest h2 { font-family: "Times New Roman", Times, serif; color: #000080; font-size: 28px; margin: 4px 0 2px; line-height: 1.15; }
+      .latest h2 a { color: inherit; text-decoration: none; }
+      .latest h2 a:hover { text-decoration: underline; }
+      .latest .meta { font-size: 14px; color: #333; }
+      .stars { color: #e8a200; letter-spacing: 2px; font-size: 18px; white-space: nowrap; }
+      .stars .empty { color: #bbb; }
+      .unrated { color: #888; font-style: italic; font-size: 13px; }
+      .rewatch-chip {
+        display: inline-block; margin-top: 8px; padding: 3px 9px;
+        background: #ffd7e8; border: 2px outset #ffeef6;
+        font-family: "Courier New", monospace; font-weight: bold; font-size: 13px;
+      }
+      .diary-tools {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 6px 12px; flex-wrap: wrap; margin: 12px 0 0;
+      }
+      .full-diary { font-size: 14px; }
+      .full-diary a {
+        color: #0000cc; font-weight: bold;
+        display: inline-block; padding: 8px 0;
+      }
+      .viewrow { display: flex; gap: 6px; }
+      .view-btn {
+        min-height: 36px; padding: 6px 16px; cursor: pointer;
+        background: #c0c0c0; border: 3px outset #e8e8e8;
+        font-family: Verdana, Geneva, Arial, sans-serif; font-weight: bold; font-size: 14px; color: #000;
+      }
+      .view-btn[aria-pressed="true"] { border-style: inset; background: #d8d8d8; }
+      .grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 18px 14px; margin-top: 16px;
+      }
+      .card { display: block; text-decoration: none; color: #111; }
+      .card img {
+        width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block;
+        border: 2px inset #ccc; background: #fff;
+      }
+      .card:hover .name { text-decoration: underline; }
+      .card .name { font-weight: bold; font-size: 14px; line-height: 1.3; margin-top: 7px; }
+      .card .name .yr { font-weight: normal; color: #555; }
+      .card .stars { font-size: 14px; display: block; margin-top: 2px; }
+      .card .date { font-family: "Courier New", monospace; font-size: 12px; color: #c00; font-weight: bold; margin-top: 2px; }
+      .card .rw { color: #000080; }
+      .rows { margin-top: 6px; }
+      .row {
+        display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px;
+        padding: 8px 6px; border-bottom: 1px dotted #999;
+        text-decoration: none; color: #111;
+      }
+      .row:last-child { border-bottom: none; }
+      .row img { width: 44px; aspect-ratio: 2/3; object-fit: cover; border: 2px inset #ccc; background: #fff; }
+      .row .name { font-weight: bold; font-size: 15px; line-height: 1.3; }
+      .row .name .yr { font-weight: normal; color: #555; }
+      .row:hover .name { text-decoration: underline; }
+      .row .sub { font-family: "Courier New", monospace; font-size: 12.5px; color: #c00; font-weight: bold; margin-top: 2px; }
+      .row .sub .rw { color: #000080; }
+      .row .side { text-align: right; }
+      .row .side .stars { font-size: 15px; }
+      .status { text-align: center; font-family: "Courier New", monospace; font-size: 15px; padding: 28px 10px; }
+      footer { text-align: center; margin-top: 28px; font-size: 13px; color: #444; }
+      footer a { color: #0000cc; display: inline-block; padding: 8px 4px; }
+      @media (max-width: 540px) {
+        .page { padding: 14px 12px 20px; }
+        .stat b { font-size: 26px; }
+        .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 10px; }
+        .row { grid-template-columns: 40px 1fr; }
+        .row .side { grid-column: 2; text-align: left; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .marquee marquee { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="titlebar">
+        <span>Cameron's Homepage</span>
+        <span class="btns" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+      </div>
+      <div class="page">
+        <div class="marquee"><marquee id="marquee" scrollamount="5">★ movies ★ every watch, logged ★</marquee></div>
+
+        <div class="toprow">
+          <a class="home-btn" href="/">← home</a>
+          <span class="updated" id="updated"></span>
+        </div>
+
+        <p class="kicker">~ NOW SHOWING ~</p>
+        <h1>Movies</h1>
+        <p class="subtitle">every watch, logged</p>
+        <div class="rainbow"></div>
+
+        <div id="content">
+          <p class="status">threading the projector…</p>
+        </div>
+
+        <footer>thanks for stopping by ★</footer>
+      </div>
+    </div>
+
+    <script>
+      // data.json sits next to this page and is regenerated from the
+      // Letterboxd RSS feed by a GitHub Action. The embedded copy below is
+      // only a fallback for when the fetch can't happen (e.g. preview).
+      var FALLBACK = [{"title": "Mamma Mia!", "year": "2008", "rating": "5.0", "watched": "2026-12-06", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/mamma-mia/2/", "poster": "https://a.ltrbxd.com/resized/sm/upload/10/5l/wu/jl/gOm2iMMbC6EonrFzmSQ8xvCa4Ei.jpg-0-600-0-900-crop.jpg?v=e49de6f770"}, {"title": "Gangs of New York", "year": "2002", "rating": "3.5", "watched": "2026-11-28", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/gangs-of-new-york-2002/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/9/8/4/6/49846-gangs-of-new-york-0-600-0-900-crop.jpg?v=5c4435acc6"}, {"title": "Playdate", "year": "2025", "rating": "2.0", "watched": "2026-11-25", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/playdate-2025/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/1/3/2/4/3/5/1132435-playdate-2025-0-600-0-900-crop.jpg?v=fbcff58fd9"}, {"title": "Bringing Out the Dead", "year": "1999", "rating": "4.5", "watched": "2026-11-24", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/bringing-out-the-dead/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/7/6/6/4/47664-bringing-out-the-dead-0-600-0-900-crop.jpg?v=ede0e97e64"}, {"title": "Kundun", "year": "1997", "rating": null, "watched": "2026-11-20", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/kundun/", "poster": "https://a.ltrbxd.com/resized/sm/upload/gl/8r/gx/jb/tQOMq9k0jEm4bUXR5CPJSju7Vky-0-600-0-900-crop.jpg?v=62042552a4"}, {"title": "Casino", "year": "1995", "rating": "4.0", "watched": "2026-11-14", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/casino/", "poster": "https://a.ltrbxd.com/resized/sm/upload/6p/om/dp/mc/casino-original-0-600-0-900-crop.jpg?v=4bb9a2596f"}, {"title": "Home on the Range", "year": "2004", "rating": null, "watched": "2026-11-09", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/home-on-the-range/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/3/6/6/7/43667-home-on-the-range-0-600-0-900-crop.jpg?v=bdec183fc4"}, {"title": "Wild Horse Nine", "year": "2026", "rating": "4.5", "watched": "2026-11-07", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/wild-horse-nine/", "poster": "https://a.ltrbxd.com/resized/film-poster/8/0/2/6/3/2/802632-wild-horse-nine-0-600-0-900-crop.jpg?v=eade7a541c"}, {"title": "The Age of Innocence", "year": "1993", "rating": "3.5", "watched": "2026-11-06", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-age-of-innocence/", "poster": "https://a.ltrbxd.com/resized/sm/upload/ya/m4/xj/mi/36euuWA31TtH5E8TRZJRvdZ9pP-0-600-0-900-crop.jpg?v=fad43e88d7"}, {"title": "When Harry Met Sally...", "year": "1989", "rating": null, "watched": "2026-10-31", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/when-harry-met-sally/3/", "poster": "https://a.ltrbxd.com/resized/film-poster/5/1/4/8/5/51485-when-harry-met-sally--0-600-0-900-crop.jpg?v=2f277e2fe7"}, {"title": "The Love Hypothesis", "year": "2026", "rating": "2.0", "watched": "2026-10-25", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-love-hypothesis/", "poster": "https://a.ltrbxd.com/resized/film-poster/9/3/1/1/8/1/931181-the-love-hypothesis-0-600-0-900-crop.jpg?v=af3d1729f2"}, {"title": "GoodFellas", "year": "1990", "rating": "4.5", "watched": "2026-10-23", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/goodfellas/", "poster": "https://a.ltrbxd.com/resized/film-poster/5/1/3/8/3/51383-goodfellas-0-600-0-900-crop.jpg?v=172dbb3464"}, {"title": "You Can See Everything", "year": "2026", "rating": "5.0", "watched": "2026-10-17", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/you-can-see-everything/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/6/2/9/4/4/3/1629443-you-can-see-everything-0-600-0-900-crop.jpg?v=84f6724d74"}, {"title": "The Last Temptation of Christ", "year": "1988", "rating": "5.0", "watched": "2026-10-16", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-last-temptation-of-christ/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/5/6/5/2/45652-the-last-temptation-of-christ-0-600-0-900-crop.jpg?v=bc15d11cd8"}, {"title": "The Color of Money", "year": "1986", "rating": "4.0", "watched": "2026-10-08", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-color-of-money/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/4/9/3/0/44930-the-color-of-money-0-600-0-900-crop.jpg?v=e9d86f8587"}, {"title": "Nuremberg", "year": "2025", "rating": "5.0", "watched": "2026-10-03", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/nuremberg-2025/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/9/8/7/8/2/1098782-nuremberg-2025-0-600-0-900-crop.jpg?v=954f98ffb4"}, {"title": "Coyote vs. Acme", "year": "2026", "rating": null, "watched": "2026-10-03", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/coyote-vs-acme/1/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/8/9/0/8/8/1089088-coyote-vs-acme-0-600-0-900-crop.jpg?v=735eb10cc7"}, {"title": "After Hours", "year": "1985", "rating": "4.0", "watched": "2026-09-25", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/after-hours/", "poster": "https://a.ltrbxd.com/resized/sm/upload/2z/7c/vx/lo/qpr5tRmvyx4rbv1gKMKbW1v5JUC-0-600-0-900-crop.jpg?v=3f65cdcb25"}, {"title": "The King of Comedy", "year": "1982", "rating": "4.5", "watched": "2026-09-19", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-king-of-comedy/", "poster": "https://a.ltrbxd.com/resized/sm/upload/4g/y9/qr/q9/pbAqLKoLydP7jl6P0vmYwlDtRPD-0-600-0-900-crop.jpg?v=8eb030b5f7"}, {"title": "Raging Bull", "year": "1980", "rating": "4.0", "watched": "2026-09-11", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/raging-bull/", "poster": "https://a.ltrbxd.com/resized/film-poster/5/0/9/5/6/50956-raging-bull-0-600-0-900-crop.jpg?v=b25f43f7b6"}, {"title": "Coyote vs. Acme", "year": "2026", "rating": "4.0", "watched": "2026-09-04", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/coyote-vs-acme/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/8/9/0/8/8/1089088-coyote-vs-acme-0-600-0-900-crop.jpg?v=735eb10cc7"}, {"title": "Taxi Driver", "year": "1976", "rating": "4.0", "watched": "2026-08-30", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/taxi-driver/", "poster": "https://a.ltrbxd.com/resized/film-poster/5/1/9/4/7/51947-taxi-driver-0-600-0-900-crop.jpg?v=3ae07cca2d"}, {"title": "Tony", "year": "2026", "rating": "4.0", "watched": "2026-08-23", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/tony-2026/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/0/9/0/0/1/1209001-tony-2026-0-600-0-900-crop.jpg?v=63ce7b9234"}, {"title": "Alice Doesn't Live Here Anymore", "year": "1974", "rating": "3.5", "watched": "2026-08-22", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/alice-doesnt-live-here-anymore/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/1/7/8/9/41789-alice-doesn-t-live-here-anymore-0-600-0-900-crop.jpg?v=0fb472b004"}, {"title": "Mean Streets", "year": "1973", "rating": "2.5", "watched": "2026-08-15", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/mean-streets/", "poster": "https://a.ltrbxd.com/resized/film-poster/5/1/8/5/0/51850-mean-streets-0-600-0-900-crop.jpg?v=316b4037b1"}, {"title": "One Night Only", "year": "2026", "rating": "2.5", "watched": "2026-08-09", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/one-night-only-2026/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/3/1/1/6/7/7/1311677-one-night-only-2026-0-600-0-900-crop.jpg?v=9e18b23e11"}, {"title": "Spider-Man: Brand New Day", "year": "2026", "rating": "4.5", "watched": "2026-08-01", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/spider-man-brand-new-day/", "poster": "https://a.ltrbxd.com/resized/film-poster/8/7/2/8/7/1/872871-spider-man-brand-new-day-0-600-0-900-crop.jpg?v=ebe6beb4fc"}, {"title": "The Odyssey", "year": "2026", "rating": "4.5", "watched": "2026-07-28", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/the-odyssey-2026/1/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/5/5/3/9/4/1255394-the-odyssey-2026-0-600-0-900-crop.jpg?v=1eed046d0c"}, {"title": "Oppenheimer", "year": "2023", "rating": "5.0", "watched": "2026-07-26", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/oppenheimer-2023/2/", "poster": "https://a.ltrbxd.com/resized/film-poster/7/8/4/3/2/8/784328-oppenheimer-0-600-0-900-crop.jpg?v=e3c6e7a32c"}, {"title": "Supergirl", "year": "2026", "rating": "3.0", "watched": "2026-07-22", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/supergirl-2026/", "poster": "https://a.ltrbxd.com/resized/film-poster/9/7/4/2/8/6/974286-supergirl-2026-0-600-0-900-crop.jpg?v=e85ddf39db"}, {"title": "The Odyssey", "year": "2026", "rating": "4.0", "watched": "2026-07-17", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-odyssey-2026/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/2/5/5/3/9/4/1255394-the-odyssey-2026-0-600-0-900-crop.jpg?v=1eed046d0c"}, {"title": "Finding Dory", "year": "2016", "rating": "3.5", "watched": "2026-07-10", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/finding-dory/", "poster": "https://a.ltrbxd.com/resized/film-poster/9/9/4/0/2/99402-finding-dory-0-600-0-900-crop.jpg?v=7f9734ec2d"}, {"title": "The Hudsucker Proxy", "year": "1994", "rating": "5.0", "watched": "2026-07-08", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/the-hudsucker-proxy/1/", "poster": "https://a.ltrbxd.com/resized/sm/upload/uw/aa/0f/am/ffh3KVjU2R8EcvtmpI1cWMlXNSd-0-600-0-900-crop.jpg?v=efe249c089"}, {"title": "Project Hail Mary", "year": "2026", "rating": "5.0", "watched": "2026-07-07", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/project-hail-mary/2/", "poster": "https://a.ltrbxd.com/resized/film-poster/6/1/1/2/8/8/611288-project-hail-mary-0-600-0-900-crop.jpg?v=ac31b6ec03"}, {"title": "How to Make a Killing", "year": "2026", "rating": "4.5", "watched": "2026-07-02", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/how-to-make-a-killing-2026/", "poster": "https://a.ltrbxd.com/resized/film-poster/3/9/9/5/0/4/399504-how-to-make-a-killing-2026-0-600-0-900-crop.jpg?v=be2948f44a"}, {"title": "Ponyo", "year": "2008", "rating": "4.0", "watched": "2026-06-28", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/ponyo/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/4/5/9/4/44594-ponyo-0-600-0-900-crop.jpg?v=6e5faa20db"}, {"title": "Toy Story 5", "year": "2026", "rating": "5.0", "watched": "2026-06-24", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/toy-story-5/", "poster": "https://a.ltrbxd.com/resized/film-poster/9/7/7/1/8/6/977186-toy-story-5-0-600-0-900-crop.jpg?v=d0ac6a7d01"}, {"title": "The Mandalorian and Grogu", "year": "2026", "rating": "3.0", "watched": "2026-05-27", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-mandalorian-and-grogu/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/1/1/1/0/7/3/1111073-star-wars-the-mandalorian-and-grogu-0-600-0-900-crop.jpg?v=5da24e2cba"}, {"title": "The Devil Wears Prada 2", "year": "2026", "rating": "4.0", "watched": "2026-05-24", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-devil-wears-prada-2/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/1/9/5/5/8/6/1195586-the-devil-wears-prada-2-0-600-0-900-crop.jpg?v=0d955add69"}, {"title": "The Sheep Detectives", "year": "2026", "rating": "3.5", "watched": "2026-05-23", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/the-sheep-detectives/", "poster": "https://a.ltrbxd.com/resized/film-poster/1/1/8/3/1/3/5/1183135-the-sheep-detectives-0-600-0-900-crop.jpg?v=c7b622176e"}, {"title": "The Princess Bride", "year": "1987", "rating": null, "watched": "2026-05-13", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/the-princess-bride/1/", "poster": "https://a.ltrbxd.com/resized/sm/upload/hk/2u/bd/9p/gpxjoE0yvRwIhFEJgNArtKtaN7S-0-600-0-900-crop.jpg?v=544eada136"}, {"title": "Shrek", "year": "2001", "rating": null, "watched": "2026-05-13", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/shrek/", "poster": "https://a.ltrbxd.com/resized/film-poster/5/1/3/4/4/51344-shrek-0-600-0-900-crop.jpg?v=cd09df2c75"}, {"title": "Mamma Mia!", "year": "2008", "rating": null, "watched": "2026-05-13", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/mamma-mia/1/", "poster": "https://a.ltrbxd.com/resized/sm/upload/10/5l/wu/jl/gOm2iMMbC6EonrFzmSQ8xvCa4Ei.jpg-0-600-0-900-crop.jpg?v=e49de6f770"}, {"title": "Mad Max: Fury Road", "year": "2015", "rating": null, "watched": "2026-05-13", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/mad-max-fury-road/1/", "poster": "https://a.ltrbxd.com/resized/film-poster/6/2/7/8/0/62780-mad-max-fury-road-0-600-0-900-crop.jpg?v=37c5424b1f"}, {"title": "KPop Demon Hunters", "year": "2025", "rating": null, "watched": "2026-04-29", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/kpop-demon-hunters/3/", "poster": "https://a.ltrbxd.com/resized/film-poster/7/2/0/9/5/3/720953-kpop-demon-hunters-0-600-0-900-crop.jpg?v=c17c36fa7f"}, {"title": "Minions: The Rise of Gru", "year": "2022", "rating": "3.0", "watched": "2026-04-29", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/minions-the-rise-of-gru/", "poster": "https://a.ltrbxd.com/resized/film-poster/3/7/1/0/0/5/371005-minions-the-rise-of-gru-0-600-0-900-crop.jpg?v=ca97b9c24a"}, {"title": "You've Got Mail", "year": "1998", "rating": "3.5", "watched": "2026-04-29", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/youve-got-mail/", "poster": "https://a.ltrbxd.com/resized/film-poster/4/7/1/0/9/47109-you-ve-got-mail-0-600-0-900-crop.jpg?v=4a6ca4dba1"}, {"title": "Elemental", "year": "2023", "rating": "4.0", "watched": "2026-04-07", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/elemental-2023/", "poster": "https://a.ltrbxd.com/resized/film-poster/8/7/8/8/5/4/878854-elemental-0-600-0-900-crop.jpg?v=949da202f5"}, {"title": "Project Hail Mary", "year": "2026", "rating": "4.5", "watched": "2026-03-28", "rewatch": "Yes", "link": "https://letterboxd.com/ckozlin/film/project-hail-mary/1/", "poster": "https://a.ltrbxd.com/resized/film-poster/6/1/1/2/8/8/611288-project-hail-mary-0-600-0-900-crop.jpg?v=ac31b6ec03"}, {"title": "Project Hail Mary", "year": "2026", "rating": "4.0", "watched": "2026-03-22", "rewatch": "No", "link": "https://letterboxd.com/ckozlin/film/project-hail-mary/", "poster": "https://a.ltrbxd.com/resized/film-poster/6/1/1/2/8/8/611288-project-hail-mary-0-600-0-900-crop.jpg?v=ac31b6ec03"}];
+
+      var view = "grid";
+      var entries = [];
+
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>\"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      function fmtDate(iso) {
+        var p = String(iso || "").split("-");
+        if (p.length !== 3) return iso || "";
+        return MONTHS[parseInt(p[1], 10) - 1] + " " + parseInt(p[2], 10) + ", " + p[0];
+      }
+      function stars(rating) {
+        if (rating == null || rating === "") return '<span class="unrated">no rating</span>';
+        var r = parseFloat(rating);
+        var full = Math.floor(r), half = r - full >= 0.5, out = "";
+        for (var i = 0; i < full; i++) out += "★";
+        if (half) out += "½";
+        var rest = 5 - full - (half ? 1 : 0), empty = "";
+        for (var j = 0; j < rest; j++) empty += "☆";
+        return out + (empty ? '<span class="empty">' + empty + "</span>" : "");
+      }
+      function starText(rating) {
+        if (rating == null || rating === "") return "unrated";
+        var r = parseFloat(rating), full = Math.floor(r), out = "";
+        for (var i = 0; i < full; i++) out += "★";
+        if (r - full >= 0.5) out += "½";
+        return out;
+      }
+      function isRewatch(e) { return e.rewatch === "Yes" || e.rewatch === true; }
+
+      function cardHtml(e) {
+        return '<a class="card" href="' + esc(e.link) + '">' +
+          '<img src="' + esc(e.poster) + '" alt="' + esc(e.title) + ' poster" loading="lazy">' +
+          '<div class="name">' + esc(e.title) + ' <span class="yr">(' + esc(e.year) + ")</span></div>" +
+          '<span class="stars">' + stars(e.rating) + "</span>" +
+          '<div class="date">' + esc(fmtDate(e.watched)) +
+          (isRewatch(e) ? ' <span class="rw">↻ rewatch</span>' : "") + "</div></a>";
+      }
+      function rowHtml(e) {
+        return '<a class="row" href="' + esc(e.link) + '">' +
+          '<img src="' + esc(e.poster) + '" alt="' + esc(e.title) + ' poster" loading="lazy">' +
+          '<div><div class="name">' + esc(e.title) + ' <span class="yr">(' + esc(e.year) + ")</span></div>" +
+          '<div class="sub">' + esc(fmtDate(e.watched)) +
+          (isRewatch(e) ? ' <span class="rw">↻ rewatch</span>' : "") + "</div></div>" +
+          '<div class="side"><span class="stars">' + stars(e.rating) + "</span></div></a>";
+      }
+
+      function render() {
+        var diary = entries.slice().sort(function (a, b) {
+          return String(b.watched).localeCompare(String(a.watched));
+        });
+        var latest = diary[0];
+        var rated = diary.filter(function (e) { return e.rating != null && e.rating !== ""; });
+        var avg = rated.reduce(function (s, e) { return s + parseFloat(e.rating); }, 0) / (rated.length || 1);
+        var perfect = diary.filter(function (e) { return parseFloat(e.rating) === 5; }).length;
+
+        document.getElementById("updated").textContent = "Last watched " + fmtDate(latest.watched);
+        document.getElementById("marquee").textContent =
+          "★ movies ★ " + diary.length + " recent watches ★ latest: " + latest.title +
+          " " + starText(latest.rating) + " ★ average rating " + avg.toFixed(1) +
+          " ★ " + perfect + " perfect 5★ ★";
+
+        var html = "";
+        html += '<div class="stats">' +
+          '<div class="stat"><b>' + diary.length + '</b><span>recent watches</span></div>' +
+          '<div class="stat"><b>' + avg.toFixed(1) + ' ★</b><span>average rating</span></div>' +
+          '<div class="stat"><b>' + perfect + '</b><span>perfect 5★</span></div></div>';
+
+        html += '<div class="section-bar">Latest Watch</div>';
+        html += '<div class="latest">' +
+          '<img src="' + esc(latest.poster) + '" alt="' + esc(latest.title) + ' poster">' +
+          "<div>" +
+          '<div class="date">' + esc(fmtDate(latest.watched)) + "</div>" +
+          '<h2><a href="' + esc(latest.link) + '">' + esc(latest.title) + "</a></h2>" +
+          '<div class="meta">' + esc(latest.year) + "</div>" +
+          '<div class="stars">' + stars(latest.rating) + "</div>" +
+          (isRewatch(latest) ? '<span class="rewatch-chip">↻ rewatch</span>' : "") +
+          "</div></div>";
+
+        html += '<div class="section-bar">The Diary</div>';
+        html += '<div class="diary-tools">' +
+          '<span class="full-diary">full diary at <a href="https://letterboxd.com/ckozlin/films/diary/">letterboxd.com/ckozlin/films/diary/</a></span>' +
+          '<span class="viewrow">' +
+          '<button type="button" class="view-btn" id="btn-grid" aria-pressed="' + (view === "grid") + '">▦ posters</button>' +
+          '<button type="button" class="view-btn" id="btn-list" aria-pressed="' + (view === "list") + '">☰ list</button></span></div>';
+
+        if (view === "grid") {
+          html += '<div class="grid">' + diary.map(cardHtml).join("") + "</div>";
+        } else {
+          html += '<div class="rows">' + diary.map(rowHtml).join("") + "</div>";
+        }
+
+        document.getElementById("content").innerHTML = html;
+        document.getElementById("btn-grid").addEventListener("click", function () { view = "grid"; render(); });
+        document.getElementById("btn-list").addEventListener("click", function () { view = "list"; render(); });
+      }
+
+      entries = FALLBACK;
+      render();
+
+      fetch("data.json")
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          if (Array.isArray(data) && data.length) { entries = data; render(); }
+        })
+        .catch(function () { /* keep the embedded copy */ });
+    </script>
+  </body>
+</html>
