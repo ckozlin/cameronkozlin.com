@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Cameron Kozlin — Welcome to My Homepage!</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="page">
+  <div class="window">
+    <div class="titlebar">
+      <span>Cameron's Homepage</span>
+      <span class="dots">
+        <button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button>
+        <button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button>
+        <button type="button" data-egg="bsod" aria-label="Close" title="Close">×</button>
+      </span>
+    </div>
+    <div class="inner">
+      <div class="marquee" aria-hidden="true"><span>★ Welcome to my homepage! ★ Give the Greatest Hits a spin ★ Now with 100% more GraphQL ★ Careful minimizing around here ★ Thanks for stopping by — sign the guestbook on your way out! ★</span></div>
+
+      <header>
+        <p class="welcome">~ Welcome to the homepage of ~</p>
+        <h1>Cameron Kozlin</h1>
+        <p class="subtitle">Software Development Engineer II @ Amazon</p>
+        <p class="contact">
+          <a href="mailto:cameron.kozlin@gmail.com">cameron.kozlin@gmail.com</a>
+          <a href="https://www.linkedin.com/in/ckozlin">linkedin.com/in/ckozlin</a>
+        </p>
+      </header>
+
+      <hr class="rainbow">
+      <nav aria-label="Sections">
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#skills">Skills</a>
+        <a href="#updates">Updates</a>
+      </nav>
+
+      <h2>Greatest Hits</h2>
+      <ol class="hits">
+        <li class="hit">
+          <div class="vinyl vinyl-work" data-idle="10" tabindex="0" role="button" aria-label="Work record. Drag to spin it, or press Enter or the arrow keys."><div class="platter"><span class="label">Work</span></div></div>
+          <p>Amazon SDE II in Denver — infrastructure monitoring &amp; automation.</p>
+        </li>
+        <li class="hit">
+          <div class="vinyl vinyl-school" data-idle="21" tabindex="0" role="button" aria-label="School record. Drag to spin it, or press Enter or the arrow keys."><div class="platter"><span class="label">School</span></div></div>
+          <p>UF computer science, class of 2023 — cum laude · Spanish minor.</p>
+        </li>
+        <li class="hit">
+          <div class="vinyl vinyl-interests" data-idle="34" tabindex="0" role="button" aria-label="Interests record. Drag to spin it, or press Enter or the arrow keys."><div class="platter"><span class="label">Interests</span></div></div>
+          <p>Gators football, movies, books, fantasy sports &amp; <a href="https://bevrankings.com">beverage rankings</a>.</p>
+        </li>
+      </ol>
+
+      <h2 id="experience">Experience</h2>
+
+      <section class="role">
+        <div class="role-head"><h3>Software Development Engineer II</h3><span class="when">Apr 2025 – Present</span></div>
+        <p class="org">Amazon</p>
+        <ul>
+          <li>Led an application-wide GraphQL server migration, deprecating a legacy path in favor of a modern one. Designed the migration path, mitigated risk via Cypress testing and operational metric analysis, and auto-scaled to meet additional load on the new server.</li>
+          <li>Designed and engineered an automated verification system that audits health of configuration-driven screens across a global data-center fleet, replacing a 40-hour per-site manual review with a 5-minute automated run; continuously checks hundreds of sites and millions of telemetry points.</li>
+          <li>Owned a time-critical project end to end, shipping a live site-operations dashboard in five weeks. Designed it generically, and it has since been reused at other sites.</li>
+          <li>Rebuilt a pane-of-glass health view of an infrastructure monitoring application for 75% faster loads (5+ seconds to under 1.25 seconds); replaced 9k+ lines of code with under 3k.</li>
+          <li>Replaced a legacy configuration store with a new backend and a custom configuration editor. New configuration creation grew 4x in the first months, lifting what was previously a hard ceiling.</li>
+          <li>Built agent-driven on-call automation and redesigned authorization alerting, replacing hours of manual weekly review and cutting resolution time by 60%.</li>
+          <li>Run team backlog review and bug-prioritization mechanisms, including a bi-weekly backlog meeting, prioritization sweeps across thousands of tasks, and a bug fix allocation that puts customer bugs in every sprint.</li>
+        </ul>
+      </section>
+
+      <section class="role">
+        <div class="role-head"><h3>Software Development Engineer I</h3><span class="when">Jul 2023 – Apr 2025</span></div>
+        <p class="org">Amazon</p>
+        <ul>
+          <li>Rebuilt a GraphQL data layer into a shared interface used by both a cloud application and an on-prem counterpart, cutting duplicated code 80% (15,000 → 3,000 lines) with zero regressions and 100% test coverage. It has since become the team's middleware engine, with new features built once and reused across both.</li>
+          <li>Built a TypeScript client for a config API that removed decoder boilerplate across all interactions, drove other teams to adopt the approach to reduce friction of integration.</li>
+          <li>Enhanced inventory tables with telemetry filtering and shareable links, automating a recurring 10–20 minute manual check.</li>
+          <li>Mentored an intern to a return offer and an apprentice SDE toward conversion.</li>
+        </ul>
+      </section>
+
+      <section class="role">
+        <div class="role-head"><h3>Software Development Engineer Intern</h3><span class="when">Summers 2021 &amp; 2022</span></div>
+        <p class="org">Amazon</p>
+        <ul>
+          <li>Overhauled the full stack design of a high traffic page, reducing server costs and latency while improving test coverage and scalability.</li>
+          <li>Devised and implemented the team's first dynamic data decoding mechanism, removing the need for manual maintenance of data expectations.</li>
+          <li>Delivered a project that automates a complex manual task through a frontend UI, built with a serverless Native AWS stack.</li>
+        </ul>
+      </section>
+
+      <h2 id="education">Education</h2>
+      <div class="edu">
+        <span><b>University of Florida</b><br>B.S. Computer Science · Minor in Spanish<br><span class="honors">Cum Laude</span></span>
+        <span class="edu-meta">
+          <span class="when">May 2023</span>
+          <span>GPA <strong>3.95 / 4.00</strong></span>
+          <span>Major GPA <strong>3.97 / 4.00</strong></span>
+        </span>
+      </div>
+
+      <h2 id="skills">Skills</h2>
+      <ul class="skills">
+        <li>Distributed systems</li><li>Real-time telemetry</li><li>Large-scale automation</li>
+        <li>Hybrid cloud &amp; on-prem</li><li>Agentic AI</li><li>Platform engineering</li>
+        <li>Reliability engineering</li><li>Data-center infrastructure</li><li>Performance optimization</li>
+        <li>TypeScript</li><li>GraphQL</li><li>AWS</li>
+      </ul>
+
+      <h2 id="updates">Updates / Now</h2>
+      <ul class="log">
+        <li><time datetime="2026-12">Dec 2026</time><span>New homepage, same resume — considerably more bevel.</span></li>
+        <li><time datetime="2025-04">Apr 2025</time><span>Promoted to Software Development Engineer II at Amazon.</span></li>
+        <li><time datetime="2023-05">May 2023</time><span>Graduated from the University of Florida, Cum Laude.</span></li>
+      </ul>
+      <div class="construction" aria-hidden="true">
+        <div class="stripes"></div>
+        🚧 This page is perpetually under construction 🚧
+      </div>
+
+      <footer>
+        <p>You are visitor
+          <span class="counter" id="visitorCounter" aria-label="number 137"><i>0</i><i>0</i><i>0</i><i>1</i><i>3</i><i>7</i></span>
+          — thanks for stopping by!</p>
+        <p class="sign"><a href="mailto:cameron.kozlin@gmail.com">✉ Sign my guestbook</a></p>
+        <div class="elsewhere">
+          <span><b>Elsewhere on the World Wide Web</b><br>Beverage Diary — every drink, ranked.</span>
+          <a href="https://bevrankings.com">bevrankings.com →</a>
+        </div>
+        <p class="best">Best viewed at 800×600 in Netscape Navigator 4.0 · © Cameron Kozlin</p>
+      </footer>
+    </div>
+  </div>
+</div>
+<script src="assets/vinyls.js"></script>
+<script src="assets/counter.js"></script>
+
+<div class="egg-overlay" id="eggOverlay" hidden>
+  <div class="egg-window" role="dialog" aria-modal="true" aria-labelledby="eggTitle">
+    <div class="egg-titlebar">
+      <span id="eggTitle">minesweeper.exe</span>
+      <button type="button" class="egg-x" id="eggClose" aria-label="Close this window">×</button>
+    </div>
+    <div class="egg-body">
+
+      <section class="egg-panel" id="panel-mines" aria-label="Minesweeper game">
+        <div class="egg-row">
+          <span class="egg-stat" id="mineCount">Mines: 10</span>
+          <button type="button" class="retro-btn" id="mineReset">New game</button>
+          <button type="button" class="retro-btn" id="flagMode" aria-pressed="false">Flag: off</button>
+        </div>
+        <div class="mine-grid" id="mineGrid" role="group" aria-label="Minesweeper board, 8 by 8, 10 mines"></div>
+        <p class="egg-status" id="mineStatus" role="status">Click a square — the first click is always safe.</p>
+        <p class="egg-help">Right-click a square (or press F while it's focused) to plant a flag. On touch, turn Flag on, then tap squares.</p>
+      </section>
+
+      <section class="egg-panel" id="panel-snake" aria-label="Snake game" hidden>
+        <div class="egg-row">
+          <span class="egg-stat" id="snakeScore">Score: 0</span>
+          <button type="button" class="retro-btn" id="snakeToggle">Start</button>
+        </div>
+        <canvas id="snakeCanvas" width="300" height="300" aria-label="Snake game board"></canvas>
+        <p class="egg-status" id="snakeStatus" role="status">The snake has been minimized. Press Start, then steer with arrow keys, WASD, a swipe, or the pad.</p>
+        <div class="dpad" role="group" aria-label="Snake direction pad">
+          <button type="button" class="retro-btn d-up" data-dir="up" aria-label="Steer up">▲</button>
+          <button type="button" class="retro-btn d-left" data-dir="left" aria-label="Steer left">◀</button>
+          <button type="button" class="retro-btn d-down" data-dir="down" aria-label="Steer down">▼</button>
+          <button type="button" class="retro-btn d-right" data-dir="right" aria-label="Steer right">▶</button>
+        </div>
+      </section>
+
+      <section class="egg-panel bsod" id="panel-bsod" aria-label="Fake error screen game" hidden>
+        <p class="bsod-center"><span class="bsod-badge">KOZLIN-OS</span></p>
+        <p><strong>Nice try.</strong> A problem has been detected and this homepage has refused to close:</p>
+        <p>HOMEPAGE_TOO_GOOD_TO_CLOSE</p>
+        <div class="bsod-arena" id="bsodArena">
+          <button type="button" class="retro-btn" id="runaway">Close for real</button>
+        </div>
+        <p class="bsod-status" id="bsodStatus" role="status">Dodges: 0</p>
+        <button type="button" class="retro-btn" id="bsodReturn">Fine, take me back</button>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/games.js"></script>
+</body>
+</html>
