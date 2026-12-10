@@ -55,12 +55,14 @@
         padding: 7px 0; margin-bottom: 16px; white-space: nowrap; overflow: hidden;
       }
       .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .fun-nav { display: flex; flex-wrap: wrap; gap: 6px; }
       .home-btn {
-        display: inline-block; min-height: 36px; padding: 8px 22px;
+        display: inline-block; min-height: 36px; padding: 8px 16px;
         background: #c0c0c0; border: 3px outset #e8e8e8;
-        color: #000; font-weight: bold; font-size: 16px; text-decoration: none;
+        color: #000; font-weight: bold; font-size: 15px; text-decoration: none;
       }
       .home-btn:active { border-style: inset; }
+      .home-btn[aria-current="page"] { border-style: inset; background: #d8d8d8; color: #000080; }
       .updated { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 15px; }
       .kicker { text-align: center; letter-spacing: .35em; color: #000080; font-size: 14px; margin: 26px 0 2px; }
       h1 {
@@ -139,7 +141,12 @@
         <div class="marquee"><marquee id="marquee" scrollamount="5">★ bev rankings ★ every sip, rated ★</marquee></div>
 
         <div class="toprow">
-          <a class="home-btn" href="/">← home</a>
+          <nav class="fun-nav" aria-label="Fun pages">
+            <a class="home-btn" href="/">← home</a>
+            <span class="home-btn" aria-current="page">bev rankings</span>
+            <a class="home-btn" href="/podcasts/">★ Podcast Stats</a>
+            <a class="home-btn" href="/movies/">★ Movies</a>
+          </nav>
           <span class="updated" id="updated"></span>
         </div>
 
