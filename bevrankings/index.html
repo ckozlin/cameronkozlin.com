@@ -129,9 +129,10 @@
         .diary-row { grid-template-columns: 44px 1fr; }
         .diary-row .side { grid-column: 2; }
       }
-    .crosslinks{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:15px;color:#000080;margin:14px 0 0}
+    .crosslinks{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px;white-space:nowrap;color:#000080;margin:14px 0 0}
 .crosslinks .home-link{color:#0000cc;text-decoration:none;padding:8px 2px}
-.crosslinks .links{flex:1;text-align:center}
+.crosslinks .links{flex:1;text-align:center;white-space:nowrap}
+.crosslinks .updated{font-size:11px;text-align:right}
 .crosslinks .links a{color:#0000cc;display:inline-block;padding:8px 2px}
 </style>
   </head>
@@ -144,7 +145,7 @@
       <div class="page">
         <div class="marquee"><marquee id="marquee" scrollamount="5">★ bev rankings ★ every sip, rated ★</marquee></div>
 
-        <nav class="crosslinks" aria-label="More fun pages"><a class="home-link" href="/">← home</a><span class="links">★ <a href="/podcasts/">Podcast Stats</a> ★ <a href="/movies/">Movies</a> ★</span><span style="width:64px"></span></nav>
+        <nav class="crosslinks" aria-label="More fun pages"><a class="home-link" href="/">← home</a><span class="links">★ <a href="/podcasts/">Podcast Stats</a> ★ <a href="/movies/">Movies</a> ★</span><span class="updated" id="updated"></span></nav>
 
         <p class="kicker">~ NOW SIPPING ~</p>
         <h1>Bev Rankings</h1>
