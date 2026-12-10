@@ -149,6 +149,10 @@
   @media (prefers-reduced-motion:reduce){
     .marquee span{animation:none;padding-left:12px}
   }
+.crosslinks{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:15px;color:#000080;margin:14px 0 0}
+.crosslinks .home-link{color:#0000cc;text-decoration:none;padding:8px 2px}
+.crosslinks .links{flex:1;text-align:center}
+.crosslinks .links a{color:#0000cc;display:inline-block;padding:8px 2px}
 </style>
 </head>
 <body>
@@ -161,12 +165,7 @@
     <div class="inner">
       <div class="marquee" aria-hidden="true"><span id="ticker"></span></div>
 
-      <div class="toprow">
-        <a class="bevel-btn" href="https://cameronkozlin.com/">← home</a>
-        <span class="updated" id="updated"></span>
-      </div>
-
-      <p style="text-align:center;font-family:Verdana,sans-serif;font-size:13px;margin:10px 0 0">★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/movies/">Movies</a> ★</p>
+      <nav class="crosslinks" aria-label="More fun pages"><a class="home-link" href="/">← home</a><span class="links">★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/movies/">Movies</a> ★</span><span style="width:64px"></span></nav>
 
       <header>
         <p class="welcome">~ Now playing ~</p>
