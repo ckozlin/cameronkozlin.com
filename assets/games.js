@@ -1,4 +1,4 @@
-/* Window-control easter eggs: Snake (minimize), Minesweeper (maximize), fake BSOD (close). */
+/* Window-control easter eggs: Snake (minimize), Minesweeper (maximize), tic-tac-toe (close). */
 (function () {
   var overlay = document.getElementById("eggOverlay");
   var titleEl = document.getElementById("eggTitle");
@@ -6,9 +6,9 @@
   var panels = {
     mines: document.getElementById("panel-mines"),
     snake: document.getElementById("panel-snake"),
-    bsod: document.getElementById("panel-bsod")
+    ttt: document.getElementById("panel-ttt")
   };
-  var titles = { mines: "minesweeper.exe", snake: "snake.exe", bsod: "FATAL_ERROR.EXE" };
+  var titles = { mines: "minesweeper.exe", snake: "snake.exe", ttt: "tic-tac-toe.exe" };
   var current = null;
   var lastOpener = null;
 
@@ -19,14 +19,19 @@
     Object.keys(panels).forEach(function (key) { panels[key].hidden = key !== name; });
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
+    /* Tic-tac-toe: the close control stays disabled until the player wins.
+       Escape still closes, as an accessibility escape hatch. */
+    closeBtn.disabled = name === "ttt";
     if (name === "snake") drawSnake();
-    if (name === "bsod") resetRunaway();
-    closeBtn.focus();
+    if (name === "ttt") { newTttGame(); tttCells[0].focus(); }
+    else closeBtn.focus();
   }
   function closeEgg() {
     overlay.hidden = true;
     document.body.style.overflow = "";
     stopSnake();
+    cancelTttMove();
+    closeBtn.disabled = false;
     current = null;
     if (lastOpener) lastOpener.focus();
   }
@@ -35,7 +40,7 @@
   });
   closeBtn.addEventListener("click", closeEgg);
   overlay.addEventListener("click", function (event) {
-    if (event.target === overlay) closeEgg();
+    if (event.target === overlay && !closeBtn.disabled) closeEgg();
   });
   document.addEventListener("keydown", function (event) {
     if (overlay.hidden) return;
@@ -43,7 +48,7 @@
     if (event.key === "Tab") {
       var focusable = Array.prototype.filter.call(
         overlay.querySelectorAll("button"),
-        function (el) { return el.offsetParent !== null; }
+        function (el) { return el.offsetParent !== null && !el.disabled; }
       );
       if (!focusable.length) return;
       var first = focusable[0], last = focusable[focusable.length - 1];
@@ -295,69 +300,116 @@
   }, { passive: true });
   resetSnake();
 
-  /* ---------- Fake BSOD + runaway button (close) ---------- */
-  var arena = document.getElementById("bsodArena");
-  var runaway = document.getElementById("runaway");
-  var bsodStatus = document.getElementById("bsodStatus");
-  var dodges = 0, tired = false;
-  var taunts = [
-    "Dodges: 1 — so close.",
-    "Dodges: 2 — it has been practicing.",
-    "Dodges: 3 — this is its whole job.",
-    "Dodges: 4 — getting winded, maybe.",
-    "Dodges: 5 — one more should do it."
+  /* ---------- Tic-tac-toe (close): perfect play, win to close ---------- */
+  var tttGrid = document.getElementById("tttGrid");
+  var tttStatus = document.getElementById("tttStatus");
+  var tttCells = [];
+  var tttBoard = [null, null, null, null, null, null, null, null, null];
+  var tttOver = false, tttTimer = null;
+  var TTT_LINES = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
   ];
-  function resetRunaway() {
-    dodges = 0; tired = false;
-    runaway.textContent = "Close for real";
-    runaway.style.left = "50%";
-    runaway.style.top = "50%";
-    runaway.style.transform = "translate(-50%,-50%)";
-    bsodStatus.textContent = "Dodges: 0";
+
+  function tttWinner(board) {
+    for (var i = 0; i < TTT_LINES.length; i++) {
+      var line = TTT_LINES[i];
+      var mark = board[line[0]];
+      if (mark && mark === board[line[1]] && mark === board[line[2]]) {
+        return { mark: mark, line: line };
+      }
+    }
+    return null;
   }
-  function dodge(fromX, fromY) {
-    if (tired) return;
-    dodges++;
-    if (dodges >= 6) {
-      tired = true;
-      runaway.textContent = "Fine. Close it.";
-      bsodStatus.textContent = "Dodges: 6 — okay, okay, you win. Click it.";
-      return;
+  /* Perfect minimax for O: prefers the fastest win and the slowest loss,
+     so X can draw at best. */
+  function tttMinimax(board, isO, depth) {
+    var winner = tttWinner(board);
+    if (winner) return winner.mark === "O" ? 10 - depth : depth - 10;
+    var best = isO ? -Infinity : Infinity, moved = false;
+    for (var i = 0; i < 9; i++) {
+      if (board[i]) continue;
+      moved = true;
+      board[i] = isO ? "O" : "X";
+      var score = tttMinimax(board, !isO, depth + 1);
+      board[i] = null;
+      best = isO ? Math.max(best, score) : Math.min(best, score);
     }
-    var maxX = Math.max(0, arena.clientWidth - runaway.offsetWidth - 4);
-    var maxY = Math.max(0, arena.clientHeight - runaway.offsetHeight - 4);
-    var arenaRect = arena.getBoundingClientRect();
-    var x = 0, y = 0;
-    for (var attempt = 0; attempt < 10; attempt++) {
-      x = Math.round(Math.random() * maxX);
-      y = Math.round(Math.random() * maxY);
-      if (fromX === undefined) break;
-      var cx = arenaRect.left + x + runaway.offsetWidth / 2;
-      var cy = arenaRect.top + y + runaway.offsetHeight / 2;
-      if (Math.hypot(fromX - cx, fromY - cy) > 110) break;
-    }
-    runaway.style.transform = "none";
-    runaway.style.left = x + "px";
-    runaway.style.top = y + "px";
-    bsodStatus.textContent = taunts[dodges - 1];
+    return moved ? best : 0;
   }
-  arena.addEventListener("pointermove", function (event) {
-    if (tired || event.pointerType === "touch") return;
-    var rect = runaway.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    if (Math.hypot(event.clientX - cx, event.clientY - cy) < 72) {
-      dodge(event.clientX, event.clientY);
+  function tttBestMove() {
+    var best = -Infinity, move = -1;
+    for (var i = 0; i < 9; i++) {
+      if (tttBoard[i]) continue;
+      tttBoard[i] = "O";
+      var score = tttMinimax(tttBoard, false, 0);
+      tttBoard[i] = null;
+      if (score > best) { best = score; move = i; }
     }
-  });
-  runaway.addEventListener("pointerdown", function (event) {
-    if (!tired) { dodge(event.clientX, event.clientY); event.preventDefault(); }
-  });
-  runaway.addEventListener("click", function (event) {
-    if (tired) { closeEgg(); return; }
-    /* Keyboard Enter/Space (detail 0) counts as a chase attempt. Pointer
-       clicks already dodged on pointerdown, and the button has moved away,
-       so this normally only fires for keyboard or synthetic clicks. */
-    if (event.detail === 0) dodge();
-  });
-  document.getElementById("bsodReturn").addEventListener("click", closeEgg);
+    return move;
+  }
+  function paintTtt() {
+    tttCells.forEach(function (cell, i) {
+      var mark = tttBoard[i];
+      cell.textContent = mark || "";
+      cell.className = "ttt-cell" + (mark ? " " + mark.toLowerCase() : "");
+      cell.setAttribute("aria-disabled", String(!!mark || tttOver));
+      cell.setAttribute("aria-label",
+        "Row " + (Math.floor(i / 3) + 1) + ", column " + (i % 3 + 1) + ", " + (mark || "empty"));
+    });
+  }
+  function finishTtt() {
+    var winner = tttWinner(tttBoard);
+    var full = tttBoard.every(function (mark) { return mark; });
+    if (!winner && !full) return false;
+    tttOver = true;
+    paintTtt();
+    if (winner) {
+      winner.line.forEach(function (i) { tttCells[i].classList.add("win"); });
+    }
+    if (winner && winner.mark === "X") {
+      tttStatus.textContent = "You win.";
+      closeBtn.disabled = false;
+      closeBtn.focus();
+    } else {
+      tttStatus.textContent = winner ? "You lose." : "Draw.";
+    }
+    return true;
+  }
+  function cancelTttMove() {
+    if (tttTimer) { clearTimeout(tttTimer); tttTimer = null; }
+  }
+  function newTttGame() {
+    cancelTttMove();
+    tttBoard = [null, null, null, null, null, null, null, null, null];
+    tttOver = false;
+    closeBtn.disabled = current === "ttt";
+    tttStatus.textContent = "Win to close.";
+    paintTtt();
+  }
+  function tttClick(idx) {
+    if (tttOver || tttTimer || tttBoard[idx]) return;
+    tttBoard[idx] = "X";
+    paintTtt();
+    if (finishTtt()) return;
+    tttTimer = setTimeout(function () {
+      tttTimer = null;
+      var move = tttBestMove();
+      if (move >= 0) tttBoard[move] = "O";
+      paintTtt();
+      finishTtt();
+    }, 300);
+  }
+  for (var t = 0; t < 9; t++) {
+    (function (idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.addEventListener("click", function () { tttClick(idx); });
+      tttGrid.appendChild(btn);
+      tttCells.push(btn);
+    })(t);
+  }
+  document.getElementById("tttReset").addEventListener("click", newTttGame);
+  paintTtt();
 })();

@@ -16,7 +16,7 @@
       <span class="dots">
         <button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button>
         <button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button>
-        <button type="button" data-egg="bsod" aria-label="Close" title="Close">×</button>
+        <button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button>
       </span>
     </div>
     <div class="inner">
@@ -173,15 +173,12 @@
         </div>
       </section>
 
-      <section class="egg-panel bsod" id="panel-bsod" aria-label="Fake error screen game" hidden>
-        <p class="bsod-center"><span class="bsod-badge">KOZLIN-OS</span></p>
-        <p><strong>Nice try.</strong> A problem has been detected and this homepage has refused to close:</p>
-        <p>HOMEPAGE_TOO_GOOD_TO_CLOSE</p>
-        <div class="bsod-arena" id="bsodArena">
-          <button type="button" class="retro-btn" id="runaway">Close for real</button>
+      <section class="egg-panel" id="panel-ttt" aria-label="Tic-tac-toe game" hidden>
+        <p class="egg-status ttt-status" id="tttStatus" role="status">Win to close.</p>
+        <div class="ttt-grid" id="tttGrid" role="group" aria-label="Tic-tac-toe board"></div>
+        <div class="ttt-row">
+          <button type="button" class="retro-btn" id="tttReset">Play again</button>
         </div>
-        <p class="bsod-status" id="bsodStatus" role="status">Dodges: 0</p>
-        <button type="button" class="retro-btn" id="bsodReturn">Fine, take me back</button>
       </section>
 
     </div>
