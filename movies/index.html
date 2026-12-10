@@ -61,11 +61,11 @@
         color: #000; font-weight: bold; font-size: 16px; text-decoration: none;
       }
       .home-btn:active { border-style: inset; }
-      .crosslinks {
-        text-align: center; font-weight: bold; font-size: 15px;
-        color: #000080; margin: 14px 0 0;
-      }
-      .crosslinks a { color: #0000cc; display: inline-block; padding: 8px 2px; }
+      .crosslinks{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:15px;color:#000080;margin:14px 0 0}
+.crosslinks .home-link{color:#0000cc;text-decoration:none;padding:8px 2px}
+.crosslinks .links{flex:1;text-align:center}
+.crosslinks .links a{color:#0000cc;display:inline-block;padding:8px 2px}
+
       .updated { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 15px; }
       .kicker { text-align: center; letter-spacing: .35em; color: #000080; font-size: 14px; margin: 26px 0 2px; }
       h1 {
@@ -172,12 +172,7 @@
       <div class="page">
         <div class="marquee"><marquee id="marquee" scrollamount="5">★ movies ★ every watch, logged ★</marquee></div>
 
-        <div class="toprow">
-          <a class="home-btn" href="/">← home</a>
-          <span class="updated" id="updated"></span>
-        </div>
-
-        <nav class="crosslinks" aria-label="More fun pages">★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/podcasts/">Podcast Stats</a> ★</nav>
+        <nav class="crosslinks" aria-label="More fun pages"><a class="home-link" href="/">← home</a><span class="links">★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/podcasts/">Podcast Stats</a> ★</span><span style="width:64px"></span></nav>
 
         <p class="kicker">~ NOW SHOWING ~</p>
         <h1>Movies</h1>
@@ -257,7 +252,7 @@
         var avg = rated.reduce(function (s, e) { return s + parseFloat(e.rating); }, 0) / (rated.length || 1);
         var perfect = diary.filter(function (e) { return parseFloat(e.rating) === 5; }).length;
 
-        document.getElementById("updated").textContent = "Last watched " + fmtDate(latest.watched);
+        (document.getElementById("updated")||{}).textContent = "Last watched " + fmtDate(latest.watched);
         document.getElementById("marquee").textContent =
           "★ movies ★ " + diary.length + " recent watches ★ latest: " + latest.title +
           " " + starText(latest.rating) + " ★ average rating " + avg.toFixed(1) +
