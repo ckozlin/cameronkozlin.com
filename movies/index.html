@@ -61,9 +61,10 @@
         color: #000; font-weight: bold; font-size: 16px; text-decoration: none;
       }
       .home-btn:active { border-style: inset; }
-      .crosslinks{display:flex;align-items:center;gap:12px;font-weight:bold;font-size:15px;color:#000080;margin:14px 0 0}
+      .crosslinks{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:14px;white-space:nowrap;color:#000080;margin:14px 0 0}
 .crosslinks .home-link{color:#0000cc;text-decoration:none;padding:8px 2px}
-.crosslinks .links{flex:1;text-align:center}
+.crosslinks .links{flex:1;text-align:center;white-space:nowrap}
+.crosslinks .updated{font-size:11px;text-align:right}
 .crosslinks .links a{color:#0000cc;display:inline-block;padding:8px 2px}
 
       .updated { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 15px; }
@@ -172,7 +173,7 @@
       <div class="page">
         <div class="marquee"><marquee id="marquee" scrollamount="5">★ movies ★ every watch, logged ★</marquee></div>
 
-        <nav class="crosslinks" aria-label="More fun pages"><a class="home-link" href="/">← home</a><span class="links">★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/podcasts/">Podcast Stats</a> ★</span><span style="width:64px"></span></nav>
+        <nav class="crosslinks" aria-label="More fun pages"><a class="home-link" href="/">← home</a><span class="links">★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/podcasts/">Podcast Stats</a> ★</span><span class="updated" id="updated"></span></nav>
 
         <p class="kicker">~ NOW SHOWING ~</p>
         <h1>Movies</h1>
