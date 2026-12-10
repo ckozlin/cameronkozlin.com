@@ -285,7 +285,7 @@ footer{text-align:center;margin-top:30px;font-size:14.5px}
   html{scroll-behavior:auto}
   .marquee span{animation:none;padding-left:12px}
 }
-.badges{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
-.badges a{width:88px;height:31px;color:#fff;font-size:10px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #000;box-shadow:inset 0 0 0 1px #fff;line-height:1.2}
+.badges{display:flex;gap:8px;justify-content:center;margin:12px auto 4px;flex-wrap:nowrap;max-width:560px}
+.badges a{flex:1;height:40px;color:#fff;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #000;box-shadow:inset 0 0 0 1px #fff;line-height:1.2}
 .badges a:visited{color:#fff}
 .badge-bev{background:#000080}.badge-pod{background:#800080}.badge-mov{background:#006400}
