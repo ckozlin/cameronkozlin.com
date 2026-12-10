@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Podcast Recap — Cameron Kozlin</title>
+<style>
+  /* cameronkozlin.com/podcasts/ — matches the 90s homepage */
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:18px 12px max(28px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    color:#111;
+    font-family:"Times New Roman",Times,serif;
+    font-size:17px;line-height:1.45;
+    background-color:#000033;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 130px 80px,#ffffcc 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 70px 150px,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 190px 40px,#aaccff 50%,transparent 51%),
+      radial-gradient(1px 1px at 240px 170px,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 40px 210px,#ffccff 50%,transparent 51%);
+    background-size:260px 260px;
+  }
+  a{color:#0000ee}
+  a:visited{color:#551a8b}
+  .page{max-width:880px;margin:0 auto}
+  .window{background:#c0c0c0;border:3px outset #e8e8e8;box-shadow:8px 8px 0 rgba(0,0,0,.55);padding:6px}
+  .titlebar{
+    background:linear-gradient(90deg,#000080,#1084d0);color:#fff;
+    font-family:Verdana,Geneva,sans-serif;font-size:13px;font-weight:bold;
+    padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  }
+  .titlebar .dots{display:flex;gap:4px;flex:none}
+  .titlebar .dots span{
+    width:28px;height:24px;background:#c0c0c0;color:#000;border:2px outset #fff;
+    display:grid;place-items:center;font-size:12px;line-height:1;
+  }
+  .inner{background:#fffff0;border:2px inset #e8e8e8;padding:26px 34px 30px}
+  .marquee{
+    overflow:hidden;white-space:nowrap;background:#000;color:#00ff66;
+    font-family:"Courier New",monospace;font-size:14px;padding:7px 0;margin:-8px -16px 20px;
+    border:2px inset #888;
+  }
+  .marquee span{display:inline-block;padding-left:100%;animation:scroll 30s linear -8s infinite}
+  @keyframes scroll{to{transform:translateX(-100%)}}
+  .toprow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+  .bevel-btn{
+    font-family:Verdana,sans-serif;font-weight:bold;font-size:14px;color:#000;text-decoration:none;
+    background:#c0c0c0;border:3px outset #fff;padding:8px 18px;min-height:40px;
+    display:inline-flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .bevel-btn:visited{color:#000}
+  .bevel-btn:hover{background:#d8d8d8}
+  .bevel-btn:active,.bevel-btn[aria-pressed="true"]{border-style:inset;background:#a8a8a8}
+  .bevel-btn:focus-visible{outline:2px dashed #000080;outline-offset:2px}
+  .updated{font-family:"Courier New",monospace;font-size:14px;font-weight:bold;color:#cc0000}
+  header{text-align:center;margin-top:14px}
+  .welcome{font-family:Verdana,sans-serif;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#000080;margin:0}
+  h1{margin:6px 0 2px;font-size:clamp(38px,8vw,60px);line-height:1.02;color:#000080;text-shadow:2px 2px 0 #7fb2e5}
+  .subtitle{font-size:clamp(18px,3.4vw,22px);font-style:italic;margin:4px 0 0}
+  .rainbow{height:6px;border:0;margin:22px 0;background:linear-gradient(90deg,red,orange,#e6c200,green,blue,indigo,violet)}
+  h2{
+    font-family:Verdana,sans-serif;font-size:20px;color:#fff;background:#000080;
+    padding:6px 12px;margin:34px 0 16px;letter-spacing:.04em;box-shadow:3px 3px 0 #999;
+  }
+  .totals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .total{background:#e8f4ff;border:2px inset #b9d2ea;padding:14px 10px;text-align:center}
+  .total b{display:block;font-size:clamp(26px,5vw,38px);line-height:1.05;color:#000080}
+  .total span{font-family:Verdana,sans-serif;font-size:12.5px;font-weight:bold}
+  .total small{display:block;font-family:Verdana,sans-serif;font-size:11.5px;color:#444;margin-top:2px}
+
+  .show{display:grid;grid-template-columns:30px 1fr auto;gap:4px 10px;align-items:baseline;padding:9px 0;border-bottom:1px dotted #999}
+  .show:last-child{border-bottom:0}
+  .rank{font-family:"Courier New",monospace;font-weight:bold;font-size:16px;color:#cc0000;text-align:right}
+  .show-name{font-size:18px;font-weight:bold;color:#000080;min-width:0}
+  .show-meta{font-family:"Courier New",monospace;font-weight:bold;font-size:14.5px;white-space:nowrap}
+  .track{grid-column:2/4;height:18px;background:#fff;border:2px inset #bbb;overflow:hidden}
+  .fill{height:100%;border-right:2px solid rgba(0,0,0,.35);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.22)}
+  .more-row{text-align:center;margin-top:16px}
+
+  .chart-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+  .chart-btns .bevel-btn{padding:8px 16px}
+  .chart-panel{background:#fff;border:2px inset #ddd;padding:14px 10px 8px}
+  .chart-panel svg{display:block;width:100%;height:auto}
+  .chart-note{text-align:center;font-family:Verdana,sans-serif;font-size:13px;color:#333;margin:10px 0 0}
+  .chart-note b{color:#cc0000}
+
+  .comp-list{background:#fff;border:2px inset #ddd;padding:6px 16px}
+  .comp{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;padding:10px 0;border-bottom:1px dotted #999}
+  .comp:last-child{border-bottom:0}
+  .comp-name{font-weight:bold;color:#000080;font-size:17px;min-width:0}
+  .comp-pct{font-family:"Courier New",monospace;font-weight:bold;font-size:16px;color:#cc0000}
+  .comp .track{grid-column:1/3;height:14px}
+
+  .longest{background:#e8f4ff;border:2px inset #b9d2ea;padding:16px 18px;text-align:center}
+  .longest .label{font-family:Verdana,sans-serif;font-size:12.5px;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:#000080}
+  .longest p{margin:6px 0 0;font-size:20px}
+  .longest b{color:#000080}
+  .longest .mins{font-family:"Courier New",monospace;font-weight:bold;color:#cc0000;white-space:nowrap}
+
+  footer{text-align:center;margin-top:30px;font-size:14.5px}
+  footer p{margin:6px 0}
+  .best{font-family:Verdana,sans-serif;font-size:12.5px;color:#444}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:640px){
+    body{padding:10px 6px max(22px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));font-size:16.5px}
+    .inner{padding:20px 16px 24px}
+    .marquee{margin:-4px -6px 16px}
+    .totals{grid-template-columns:1fr 1fr}
+    .show-name{font-size:16.5px}
+    .show-meta{font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .marquee span{animation:none;padding-left:12px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="window">
+    <div class="titlebar">
+      <span>Cameron's Homepage</span>
+      <span class="dots" aria-hidden="true"><span>_</span><span>□</span><span>×</span></span>
+    </div>
+    <div class="inner">
+      <div class="marquee" aria-hidden="true"><span id="ticker"></span></div>
+
+      <div class="toprow">
+        <a class="bevel-btn" href="/">← home</a>
+        <span class="updated" id="updated"></span>
+      </div>
+
+      <header>
+        <p class="welcome">~ Now playing ~</p>
+        <h1>Podcast Recap</h1>
+        <p class="subtitle" id="subtitle"></p>
+      </header>
+
+      <hr class="rainbow">
+
+      <section class="totals" id="totals" aria-label="Totals"></section>
+
+      <h2>Top Shows (% listened)</h2>
+      <div class="comp-list" id="compList"></div>
+      <div class="more-row">
+        <button type="button" class="bevel-btn" id="compMoreBtn" aria-expanded="false"></button>
+      </div>
+
+      <h2>Top Shows (total hours)</h2>
+      <div id="shows"></div>
+      <div class="more-row">
+        <button type="button" class="bevel-btn" id="moreBtn" aria-expanded="false"></button>
+      </div>
+
+      <h2>Over Time</h2>
+      <div class="chart-btns" role="group" aria-label="Chart">
+        <button type="button" class="bevel-btn" data-chart="hours" aria-pressed="true">Hours / month</button>
+        <button type="button" class="bevel-btn" data-chart="cumulative" aria-pressed="false">Cumulative</button>
+        <button type="button" class="bevel-btn" data-chart="episodes" aria-pressed="false">Episodes / month</button>
+      </div>
+      <div class="chart-panel">
+        <div id="chart" role="img"></div>
+      </div>
+      <p class="chart-note" id="chartNote"></p>
+
+      <h2>Longest Episode</h2>
+      <div class="longest" id="longest"></div>
+
+      <footer>
+        <p>Hours estimated from episode durations.</p>
+        <p class="best">Best viewed at 800×600 in Netscape Navigator 4.0 · © Cameron Kozlin</p>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   PODCAST DATA — monthly update: replace / extend this block from
+   the latest Overcast export. Append a new object to `years` each
+   January; append months as they complete. The page renders the
+   most recent year. (Source: Overcast "All Data" export.)
+   ================================================================ */
+var PODCAST_DATA = {
+  "lastUpdated": "Dec 2, 2026",
+  "allTimePlayed": 2228,
+  "years": [
+    {
+      "year": 2026,
+      "totals": { "hours": 548.5, "days": 22.9, "episodes": 325, "shows": 15 },
+      "shows": [
+        { "name": "The Bill Simmons Podcast",              "hours": 224.3, "episodes": 111 },
+        { "name": "Blank Check with Griffin & David",      "hours": 124.4, "episodes": 47 },
+        { "name": "The Gator Nation Football Podcast",     "hours": 57.3,  "episodes": 25 },
+        { "name": "The Mina Kimes Show featuring Lenny",   "hours": 37.3,  "episodes": 29 },
+        { "name": "Dear Hank & John",                      "hours": 30.9,  "episodes": 40 },
+        { "name": "Pablo Torre Finds Out",                 "hours": 27.0,  "episodes": 32 },
+        { "name": "Wake N Jake",                           "hours": 13.2,  "episodes": 13 },
+        { "name": "Talkin' Baseball",                      "hours": 9.1,   "episodes": 8 },
+        { "name": "Jomboy & Jake Radio",                   "hours": 8.8,   "episodes": 7 },
+        { "name": "Humans",                                "hours": 5.3,   "episodes": 5 },
+        { "name": "Critical Darlings",                     "hours": 4.7,   "episodes": 3 },
+        { "name": "The Rewatchables",                      "hours": 4.0,   "episodes": 2 },
+        { "name": "Good Hang with Amy Poehler",            "hours": 0.9,   "episodes": 1 },
+        { "name": "Talkin' Yanks",                         "hours": 0.8,   "episodes": 1 },
+        { "name": "Delete This!",                          "hours": 0.5,   "episodes": 1 }
+      ],
+      "months": [
+        { "month": "Jan", "hours": 37.0, "episodes": 29 },
+        { "month": "Feb", "hours": 43.3, "episodes": 31 },
+        { "month": "Mar", "hours": 34.9, "episodes": 21 },
+        { "month": "Apr", "hours": 49.9, "episodes": 30 },
+        { "month": "May", "hours": 48.8, "episodes": 27 },
+        { "month": "Jun", "hours": 56.6, "episodes": 34 },
+        { "month": "Jul", "hours": 50.0, "episodes": 31 },
+        { "month": "Aug", "hours": 54.6, "episodes": 33 },
+        { "month": "Sep", "hours": 58.0, "episodes": 31 },
+        { "month": "Oct", "hours": 60.0, "episodes": 31 },
+        { "month": "Nov", "hours": 52.5, "episodes": 26 },
+        { "month": "Dec", "hours": 2.8,  "episodes": 1, "partial": true }
+      ],
+      "completion": [
+        { "name": "The Gator Nation Football Podcast",    "pct": 100 },
+        { "name": "Dear Hank & John",                     "pct": 98.4 },
+        { "name": "Blank Check with Griffin & David",     "pct": 94.9 },
+        { "name": "The Bill Simmons Podcast",             "pct": 79.3 },
+        { "name": "Delete This!",                         "pct": 41.7 },
+        { "name": "The Mina Kimes Show featuring Lenny",  "pct": 35.9 },
+        { "name": "Pablo Torre Finds Out",                "pct": 22.3 },
+        { "name": "Jomboy & Jake Radio",                  "pct": 20.9 },
+        { "name": "Humans",                               "pct": 20.1 },
+        { "name": "Wake N Jake",                          "pct": 14.1 },
+        { "name": "Critical Darlings",                    "pct": 6.7 },
+        { "name": "Talkin' Baseball",                     "pct": 4.9 },
+        { "name": "The Rewatchables",                     "pct": 4.0 },
+        { "name": "Good Hang with Amy Poehler",           "pct": 1.6 },
+        { "name": "Talkin' Yanks",                        "pct": 0.6 }
+      ],
+      "longest": {
+        "show": "Blank Check with Griffin & David",
+        "title": "Taxi Driver with Tracy Letts",
+        "mins": 230
+      }
+    }
+  ]
+};
+/* ======================= end PODCAST DATA ======================= */
+
+(function () {
+  var D = PODCAST_DATA;
+  var Y = D.years[D.years.length - 1];
+  var COLORS = ["#000080", "#cc0000", "#fa4616", "#007a6e", "#6a0dad", "#1a7a1a",
+                "#1084d0", "#b8860b", "#c2185b", "#444", "#00838f", "#5d4037",
+                "#7b1fa2", "#2e7d32", "#795548"];
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function fmt(n) { return n.toLocaleString("en-US"); }
+
+  document.getElementById("ticker").textContent =
+    "★ Podcast recap ★ " + Y.totals.hours + " hours in " + Y.year +
+    " ★ Top show: " + Y.shows[0].name + " ★ Careful minimizing around here ★";
+  document.getElementById("updated").textContent = "Last updated " + D.lastUpdated;
+  document.getElementById("subtitle").textContent = Y.year + ", so far";
+
+  document.getElementById("totals").innerHTML =
+    '<div class="total"><b>' + Y.totals.hours + '</b><span>hours</span><small>' + Y.totals.days + ' days</small></div>' +
+    '<div class="total"><b>' + fmt(Y.totals.episodes) + '</b><span>episodes</span><small>in ' + Y.year + '</small></div>' +
+    '<div class="total"><b>' + Y.totals.shows + '</b><span>shows</span><small>in ' + Y.year + '</small></div>' +
+    '<div class="total"><b>' + fmt(D.allTimePlayed) + '</b><span>played</span><small>all time</small></div>';
+
+  /* --- Top shows (top 6, expandable to all) --- */
+  var TOP_N = 6, expanded = false;
+  var showsEl = document.getElementById("shows");
+  var moreBtn = document.getElementById("moreBtn");
+  function renderShows() {
+    var max = Y.shows[0].hours;
+    var list = expanded ? Y.shows : Y.shows.slice(0, TOP_N);
+    showsEl.innerHTML = list.map(function (s, i) {
+      return '<div class="show">' +
+        '<span class="rank">' + (i + 1) + '.</span>' +
+        '<span class="show-name">' + esc(s.name) + '</span>' +
+        '<span class="show-meta">' + s.hours.toFixed(1) + 'h · ' + s.episodes + ' eps</span>' +
+        '<div class="track"><div class="fill" style="width:' +
+          Math.max(1.5, s.hours / max * 100) + '%;background:' + COLORS[i % COLORS.length] + '"></div></div>' +
+        '</div>';
+    }).join("");
+    moreBtn.textContent = expanded ? "Show top " + TOP_N : "Show all " + Y.shows.length + " shows";
+    moreBtn.setAttribute("aria-expanded", String(expanded));
+  }
+  moreBtn.addEventListener("click", function () { expanded = !expanded; renderShows(); });
+  renderShows();
+
+  /* --- Charts --- */
+  var chartEl = document.getElementById("chart");
+  var noteEl = document.getElementById("chartNote");
+  var currentMode = "hours";
+
+  function series(mode) {
+    var run = 0;
+    return Y.months.map(function (m, i) {
+      run += m.hours;
+      var cum = Math.round(run * 10) / 10;
+      if (i === Y.months.length - 1) cum = Y.totals.hours; /* monthly figures are rounded */
+      return {
+        label: m.month,
+        partial: !!m.partial,
+        value: mode === "hours" ? m.hours : mode === "episodes" ? m.episodes : cum
+      };
+    });
+  }
+
+  function renderChart(mode) {
+    currentMode = mode;
+    /* Size the SVG to its container so labels stay readable on phones. */
+    var W = Math.max(290, Math.min(760, chartEl.clientWidth || 720));
+    var H = W < 500 ? 255 : 300;
+    var PAD_L = 44, PAD_R = 12, PAD_T = 26, PAD_B = 32;
+    var plotW = W - PAD_L - PAD_R, plotH = H - PAD_T - PAD_B;
+    var fs = W < 500 ? 10.5 : 13;
+    var data = series(mode);
+    var max = Math.max.apply(null, data.map(function (d) { return d.value; }));
+    var ceil = mode === "cumulative" ? Math.ceil(max / 100) * 100
+             : mode === "hours" ? Math.ceil(max / 20) * 20
+             : Math.ceil(max / 10) * 10;
+    var step = plotW / data.length;
+    var y = function (v) { return PAD_T + plotH - (v / ceil) * plotH; };
+    var unit = mode === "episodes" ? "" : "h";
+    var color = mode === "hours" ? "#000080" : mode === "episodes" ? "#007a6e" : "#cc0000";
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+
+    /* gridlines + y labels */
+    for (var g = 0; g <= 4; g++) {
+      var gv = ceil * g / 4, gy = y(gv);
+      svg += '<line x1="' + PAD_L + '" y1="' + gy + '" x2="' + (W - PAD_R) + '" y2="' + gy +
+             '" stroke="' + (g === 0 ? "#000" : "#ccc") + '" stroke-width="' + (g === 0 ? 2 : 1) +
+             '" stroke-dasharray="' + (g === 0 ? "0" : "4 4") + '"/>' +
+             '<text x="' + (PAD_L - 8) + '" y="' + (gy + 4) + '" text-anchor="end" ' +
+             'font-family="Courier New,monospace" font-size="' + fs + '" font-weight="bold" fill="#333">' +
+             (mode === "cumulative" ? gv : gv) + '</text>';
+    }
+
+    if (mode === "cumulative") {
+      var pts = data.map(function (d, i) {
+        return [PAD_L + step * i + step / 2, y(d.value)];
+      });
+      svg += '<polygon points="' + pts.map(function (p) { return p.join(","); }).join(" ") +
+             ' ' + pts[pts.length - 1][0] + ',' + y(0) + ' ' + pts[0][0] + ',' + y(0) +
+             '" fill="#cc0000" opacity="0.12"/>' +
+             '<polyline points="' + pts.map(function (p) { return p.join(","); }).join(" ") +
+             '" fill="none" stroke="' + color + '" stroke-width="3.5" stroke-linejoin="round"/>';
+      pts.forEach(function (p, i) {
+        svg += '<rect x="' + (p[0] - 4.5) + '" y="' + (p[1] - 4.5) + '" width="9" height="9" ' +
+               'fill="#fffff0" stroke="' + color + '" stroke-width="2.5"/>';
+        if (i === pts.length - 1) {
+          svg += '<text x="' + (p[0] - 6) + '" y="' + (p[1] - 12) + '" text-anchor="end" ' +
+                 'font-family="Courier New,monospace" font-size="' + (fs + 3) + '" font-weight="bold" fill="#cc0000">' +
+                 data[i].value.toFixed(1) + 'h</text>';
+        }
+      });
+    } else {
+      var bw = Math.min(38, step * 0.62);
+      data.forEach(function (d, i) {
+        var x = PAD_L + step * i + (step - bw) / 2;
+        var top = y(d.value), h = Math.max(2, y(0) - top);
+        svg += '<rect x="' + x + '" y="' + top + '" width="' + bw + '" height="' + h + '" ' +
+               'fill="' + color + '" opacity="' + (d.partial ? 0.35 : 1) + '"/>' +
+               '<rect x="' + x + '" y="' + top + '" width="' + bw + '" height="4" fill="#fff" opacity="0.45"/>' +
+               '<rect x="' + (x + bw - 4) + '" y="' + top + '" width="4" height="' + h + '" fill="#000" opacity="0.22"/>' +
+               '<text x="' + (x + bw / 2) + '" y="' + (top - 6) + '" text-anchor="middle" ' +
+               'font-family="Courier New,monospace" font-size="' + (fs - 0.5) + '" font-weight="bold" fill="#333">' +
+               (mode === "hours" ? (W < 500 ? Math.round(d.value) : d.value.toFixed(1)) : d.value) + '</text>';
+      });
+    }
+
+    /* x labels — thin to every other month when they'd crowd (phones),
+       always keeping the final month; clamp it to the right edge so it
+       doesn't collide with the previous label. */
+    var labelEvery = step < 30 ? 2 : 1;
+    data.forEach(function (d, i) {
+      var isLast = i === data.length - 1;
+      if (i % labelEvery !== 0 && !isLast) return;
+      var clampLast = isLast && i % labelEvery !== 0;
+      svg += '<text x="' + (clampLast ? W - 2 : PAD_L + step * i + step / 2) +
+             '" y="' + (H - 10) + '" text-anchor="' + (clampLast ? "end" : "middle") + '" ' +
+             'font-family="Verdana,sans-serif" font-size="' + fs + '" font-weight="bold" fill="' +
+             (d.partial ? "#999" : "#000080") + '">' + d.label + '</text>';
+    });
+    svg += "</svg>";
+    chartEl.innerHTML = svg;
+
+    var peak = data.reduce(function (a, b) { return b.value > a.value ? b : a; });
+    var partialNote = Y.months.some(function (m) { return m.partial; })
+      ? " · Dec is partial (through " + D.lastUpdated.replace(/,.*$/, "") + ")" : "";
+    if (mode === "cumulative") {
+      noteEl.innerHTML = "<b>" + data[data.length - 1].value.toFixed(1) + " hours</b> and counting" + partialNote;
+      chartEl.setAttribute("aria-label", "Cumulative listening hours in " + Y.year +
+        ", reaching " + data[data.length - 1].value.toFixed(1) + " hours by December.");
+    } else {
+      var what = mode === "hours" ? "hours" : "episodes";
+      noteEl.innerHTML = "Peak: <b>" + peak.label + " — " +
+        (mode === "hours" ? peak.value.toFixed(1) : peak.value) + " " + what + "</b>" + partialNote;
+      chartEl.setAttribute("aria-label", "Bar chart of " + what + " per month in " + Y.year +
+        ". Peak " + peak.label + " at " + peak.value + " " + what + ".");
+    }
+  }
+
+  var btns = document.querySelectorAll("[data-chart]");
+  btns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      renderChart(btn.getAttribute("data-chart"));
+    });
+  });
+  renderChart("hours");
+  var resizeTimer;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { renderChart(currentMode); }, 150);
+  });
+
+  /* --- Completion (top 3, expandable to all) --- */
+  var COMP_N = 3, compExpanded = false;
+  var compEl = document.getElementById("compList");
+  var compMoreBtn = document.getElementById("compMoreBtn");
+  function renderCompletion() {
+    var list = compExpanded ? Y.completion : Y.completion.slice(0, COMP_N);
+    compEl.innerHTML = list.map(function (s, i) {
+      return '<div class="comp"><span class="comp-name">' + esc(s.name) + '</span>' +
+        '<span class="comp-pct">' + (s.pct === 100 ? "100" : s.pct.toFixed(1)) + '%</span>' +
+        '<div class="track"><div class="fill" style="width:' + Math.max(1.5, s.pct) +
+        '%;background:' + COLORS[(i + 2) % COLORS.length] + '"></div></div></div>';
+    }).join("");
+    compMoreBtn.textContent = compExpanded ? "Show less" : "Show more";
+    compMoreBtn.setAttribute("aria-expanded", String(compExpanded));
+    compMoreBtn.parentNode.style.display = Y.completion.length > COMP_N ? "" : "none";
+  }
+  compMoreBtn.addEventListener("click", function () {
+    compExpanded = !compExpanded; renderCompletion();
+  });
+  renderCompletion();
+
+  /* --- Longest --- */
+  var L = Y.longest;
+  document.getElementById("longest").innerHTML =
+    '<span class="label">' + esc(L.show) + '</span>' +
+    "<p>“" + esc(L.title) + '” — <span class="mins">' + L.mins + " min</span></p>";
+})();
+</script>
+</body>
+</html>
