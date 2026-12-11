@@ -180,9 +180,12 @@ var BUMPERS = [
   { x: 294, y: 210, r: 32, flash: 0, cool: 0 },
   { x: 222, y: 300, r: 32, flash: 0, cool: 0 }
 ];
+/* slingshots sit inboard of the side walls, leaving a wide side lane
+   so a ball heading up toward a ramp mouth keeps the speed and angle
+   of the shot instead of being funneled along the wall */
 var SLINGS = [
-  { pts: [[98,485],[52,580],[138,580]], kick: 0, flash: 0, cool: 0 },
-  { pts: [[346,485],[392,580],[306,580]], kick: 0, flash: 0, cool: 0 }
+  { pts: [[116,485],[70,580],[156,580]], kick: 0, flash: 0, cool: 0 },
+  { pts: [[328,485],[374,580],[288,580]], kick: 0, flash: 0, cool: 0 }
 ];
 var POSTS = [
   { x: 196, y: 500, r: 6 }, { x: 248, y: 500, r: 6 }
