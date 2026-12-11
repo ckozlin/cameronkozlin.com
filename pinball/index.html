@@ -171,7 +171,8 @@ var ctx = canvas.getContext("2d");
 ctx.setTransform(2, 0, 0, 2, 0, 0);
 var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-var GRAV = 780, BALL_R = 9, MAX_SPEED = 1500;
+/* stronger gravity: less reaction time on every save */
+var GRAV = 950, BALL_R = 9, MAX_SPEED = 1600;
 var LANE_X = 440, LANE_REST_Y = 659;
 
 var BUMPERS = [
@@ -259,8 +260,8 @@ function rampSampleAt(ramp, s, idx) {
            tx: a.tx, ty: a.ty, idx: idx };
 }
 var flippers = [
-  { px: 150, py: 648, len: 58, r: 8, side: "left",  rest: 0.52,           active: -0.55,          angle: 0.52,           angVel: 0 },
-  { px: 294, py: 648, len: 58, r: 8, side: "right", rest: Math.PI - 0.52, active: Math.PI + 0.55, angle: Math.PI - 0.52, angVel: 0 }
+  { px: 143, py: 648, len: 58, r: 8, side: "left",  rest: 0.52,           active: -0.55,          angle: 0.52,           angVel: 0 },
+  { px: 301, py: 648, len: 58, r: 8, side: "right", rest: Math.PI - 0.52, active: Math.PI + 0.55, angle: Math.PI - 0.52, angVel: 0 }
 ];
 
 /* ---- walls ---- */
@@ -285,18 +286,18 @@ function addSeg(x1, y1, x2, y2, opts) {
      from rail thickness (r 4) up to flipper thickness (r 8), so the
      guide surface and the flipper surface meet flush at the pivot —
      no gap, lip, or pocket for a cradled ball to snag on. */
-  addSeg(22, 600, 150, 648, { r: 4, r2: 8, rest: 0.25 });  /* left return guide */
+  addSeg(22, 600, 143, 648, { r: 4, r2: 8, rest: 0.25 });  /* left return guide */
   addSeg(458, 175, 458, 718);                /* plunger lane outer wall */
   addSeg(422, 212, 422, 718);                /* plunger lane divider */
   addSeg(422, 212, 458, 172, { r: 3, rest: 0.3, oneWay: true }); /* one-way gate */
-  addSeg(422, 600, 294, 648, { r: 4, r2: 8, rest: 0.25 }); /* right return guide */
+  addSeg(422, 600, 301, 648, { r: 4, r2: 8, rest: 0.25 }); /* right return guide */
   addSeg(422, 672, 458, 672, { r: 4, rest: 0 }); /* lane floor */
   /* short guide rails flanking each narrow ramp mouth, out by the
      slingshots — they mark the shot without funneling play into it */
-  addSeg(62, 392, 67, 362, { r: 3, rest: 0.35 });
-  addSeg(98, 392, 93, 362, { r: 3, rest: 0.35 });
-  addSeg(382, 392, 377, 362, { r: 3, rest: 0.35 });
-  addSeg(346, 392, 351, 362, { r: 3, rest: 0.35 });
+  addSeg(65, 392, 70, 362, { r: 3, rest: 0.35 });
+  addSeg(95, 392, 90, 362, { r: 3, rest: 0.35 });
+  addSeg(379, 392, 374, 362, { r: 3, rest: 0.35 });
+  addSeg(349, 392, 354, 362, { r: 3, rest: 0.35 });
   SLINGS.forEach(function (s, si) {
     for (var k = 0; k < 3; k++) {
       var p = s.pts[k], q = s.pts[(k + 1) % 3];
@@ -555,10 +556,10 @@ function collideFlipper(f) {
 function tryCaptureRamp() {
   /* narrow mouth, and only a clean, fast shot straight up the side
      lane counts — anything off line just plays on underneath */
-  if (ball.vy > -380 || ball.y < 325 || ball.y > 380) return;
+  if (ball.vy > -350 || ball.y < 325 || ball.y > 380) return;
   for (var i = 0; i < RAMPS.length; i++) {
     var ramp = RAMPS[i];
-    if (Math.abs(ball.x - ramp.entranceX) > 13) continue;
+    if (Math.abs(ball.x - ramp.entranceX) > 8) continue;
     var best = null, bestD = 1e9;
     ramp.samples.forEach(function (sm) {
       if (sm.s > 95) return;
@@ -566,7 +567,7 @@ function tryCaptureRamp() {
       if (d < bestD) { bestD = d; best = sm; }
     });
     var along = ball.vx * best.tx + ball.vy * best.ty;
-    if (along < 470) continue;
+    if (along < 440) continue;
     game.ramp = {
       ramp: ramp, s: best.s, idx: 0,
       speed: Math.max(600, Math.min(900, along)),
@@ -608,7 +609,7 @@ function stepRamp(dt) {
 }
 function launchBall() {
   ball.vx = 0;
-  ball.vy = -(640 + 780 * game.charge);
+  ball.vy = -(710 + 860 * game.charge);
   game.state = "playing";
   game.charge = 0; game.charging = false;
   setStatus("Ball in play. Z and / for the flippers.");
@@ -801,8 +802,8 @@ function buildStaticArt() {
       g.stroke();
     }
   }
-  guide(22, 600, 150, 648);
-  guide(422, 600, 294, 648);
+  guide(22, 600, 143, 648);
+  guide(422, 600, 301, 648);
   /* short guide rails flanking the ramp mouths */
   function thinRail(x1, y1, x2, y2) {
     g.lineCap = "round";
@@ -811,10 +812,10 @@ function buildStaticArt() {
     g.strokeStyle = "#d9e4ee"; g.lineWidth = 2.5;
     g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
   }
-  thinRail(62, 392, 67, 362);
-  thinRail(98, 392, 93, 362);
-  thinRail(382, 392, 377, 362);
-  thinRail(346, 392, 351, 362);
+  thinRail(65, 392, 70, 362);
+  thinRail(95, 392, 90, 362);
+  thinRail(379, 392, 374, 362);
+  thinRail(349, 392, 354, 362);
   /* one-way gate wire */
   g.strokeStyle = "#f6efdb"; g.lineWidth = 3;
   g.beginPath(); g.moveTo(422, 212); g.lineTo(458, 172); g.stroke();
