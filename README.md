@@ -1,13 +1,14 @@
 # Cameron Kozlin Homepage
 
-Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No build step: open `index.html` or serve the folder. Hosted on GitHub Pages (`.nojekyll` — plain static files).
+Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No build step: open `index.html` or serve the folder. Hosted on GitHub Pages (`.nojekyll` — plain static files). HTTPS live on apex + www.
 
 ## Pages
 
-- `index.html` — homepage / resume, with 88×31 badges to the sections below
+- `index.html` — homepage. Fun badges (Bev Rankings, Podcast Stats, Movies, Pinball) lead at the top; the resume nav (Experience/Education/Skills/Updates) sits below them.
 - `podcasts/index.html` — Podcast Recap (Overcast data, 2021–2026, `?year=` links; updated from monthly Overcast export)
 - `bevrankings/index.html` — Bev Rankings mirror (fetches live data from Cameron's Supabase profile, `data.json` fallback)
 - `movies/index.html` — Movies (Letterboxd diary, reads `movies/data.json`)
+- `pinball/index.html` — Playable Space Cadet-style pinball (3 pop bumpers, slingshots, small corner ramps, standup targets, rollover lanes, plunger, 3 balls, extra ball at 10,000). Linked from the homepage badge only — it is not in the fun-page header navs.
 
 ## Assets
 
