@@ -15,7 +15,7 @@ Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No b
 - `assets/styles.css` — styling
 - `assets/vinyls.js` — Greatest Hits records
 - `assets/counter.js` — Abacus visitor counter
-- `assets/games.js` — window-control easter eggs (Snake, Minesweeper, tic-tac-toe)
+- `assets/games.js` — window-control easter eggs (Snake, Minesweeper, tic-tac-toe) — wired into every fun page's titlebar (Podcasts, Bev mirror, Movies, Pinball) with the homepage's overlay markup copied verbatim; `games.js` itself is shared and untouched.
 - `assets/favicon-*.png`, `assets/apple-touch-icon.png` — navy/gray/cream CK favicon (starfield corners, beveled window)
 
 ## Automation
