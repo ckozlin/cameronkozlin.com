@@ -261,6 +261,18 @@
 .ttt-cell.x{color:#000080}
 .ttt-cell.o{color:#cc0000}
 .ttt-cell.win{background:#ffff99;border-style:inset}
+
+  /* fun-page badge nav (matches homepage badges; Pinball under MORE) */
+  .fun-badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px;margin:0 auto 14px}
+  .fun-badge{flex:1 1 80px;max-width:92px;min-height:44px;color:#fff;font-family:Verdana,Geneva,sans-serif;font-size:12px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border:1px solid #000;box-shadow:inset 0 0 0 1px #fff;line-height:1.2;padding:5px 3px}
+  .fun-badge:visited{color:#fff}
+  .fun-badge:hover{filter:brightness(1.12)}
+  .fun-badge-home{background:#0000cc}.fun-badge-bev{background:#000080}.fun-badge-pod{background:#800080}
+  .fun-badge-mov{background:#006400}.fun-badge-pin{background:#8b0000}.fun-badge-trn{background:#007070}
+  .fun-badge-more{background:#666;cursor:pointer}
+  .fun-badge-current{filter:brightness(.82);box-shadow:inset 0 0 0 1px #fff,inset 0 3px 6px rgba(0,0,0,.45)}
+  .fun-badges .fun-badge-extra{display:none;flex:0 1 88px}
+  .fun-badges.open .fun-badge-extra{display:flex}
 </style>
   </head>
   <body>
@@ -272,7 +284,12 @@
       <div class="page">
         <div class="marquee"><marquee id="marquee" scrollamount="5">★ movies ★ every watch, logged ★</marquee></div>
 
-        <nav class="crosslinks" aria-label="More fun pages">★ <a class="home-link" href="/">Home</a> ★ <a href="/bevrankings/">Bev Rankings</a> ★ <a href="/podcasts/">Podcast Stats</a> ★ <a href="/movies/">Movies</a> ★</nav><p style="text-align:left;margin:2px 0 0"><span class="updated" id="updated"></span></p>
+        <nav class="fun-badges" aria-label="Fun pages"><a class="fun-badge fun-badge-home" href="/">HOME</a><a class="fun-badge fun-badge-bev" href="/bevrankings/">BEV<br>RANKINGS</a><a class="fun-badge fun-badge-pod" href="/podcasts/">PODCAST<br>STATS</a><a class="fun-badge fun-badge-mov fun-badge-current" aria-current="page" href="/movies/">MOVIES</a><a class="fun-badge fun-badge-trn" href="/transit/">TRANSIT</a><button type="button" class="fun-badge fun-badge-more" aria-expanded="false">MORE &raquo;</button><a class="fun-badge fun-badge-pin fun-badge-extra" href="/pinball/">PINBALL</a></nav>
+<script>
+(function(){var b=document.querySelector(".fun-badges"),m=b&&b.querySelector(".fun-badge-more");
+if(!m)return;m.addEventListener("click",function(){var open=b.classList.toggle("open");
+m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",String(open));});})();
+</script><p style="text-align:left;margin:2px 0 0"><span class="updated" id="updated"></span></p>
 
         <p class="kicker">~ NOW SHOWING ~</p>
         <h1>Movies</h1>
