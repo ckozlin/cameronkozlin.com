@@ -276,6 +276,17 @@
   .fun-badge-current{filter:brightness(.82);box-shadow:inset 0 0 0 1px #fff,inset 0 3px 6px rgba(0,0,0,.45)}
   .fun-badges .fun-badge-extra{display:none;flex:0 1 88px}
   .fun-badges.open .fun-badge-extra{display:flex}
+
+  .chip .lcompact { display: none; }
+  .leaflet-control-attribution { font-size: 10px; }
+  @media (max-width: 640px) {
+    .legend { gap: 5px; }
+    .chip { flex: 1 1 18%; min-height: 38px; padding: 4px 2px; justify-content: center; gap: 4px; }
+    .chip .ltitle, .chip .lname { display: none; }
+    .chip .lcompact { display: inline; font-size: 12px; }
+    .chip .dot { width: 20px; height: 20px; font-size: 11px; }
+    .union-label { font-size: 10px; padding: 1px 5px; }
+  }
 </style>
 </head>
 <body>
@@ -380,7 +391,8 @@ m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",St
       ORDER.forEach(function (letter) {
         if (!countEls[letter]) return;
         var n = vehicles.filter(function (v) { return v.route === letter; }).length;
-        countEls[letter].textContent = n + (n === 1 ? " train" : " trains");
+        countEls[letter].full.textContent = n + (n === 1 ? " train" : " trains");
+        countEls[letter].compact.textContent = "· " + n;
       });
     }
     function syncChips() {
@@ -434,10 +446,11 @@ m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",St
       chip.setAttribute("aria-pressed", "true");
       chip.innerHTML =
         '<span class="dot" style="background:' + r.color + '">' + letter + "</span>" +
-        "<span>" + letter + " Line</span>" +
-        '<span class="lname">… trains</span>';
+        '<span class="ltitle">' + letter + " Line</span>" +
+        '<span class="lname">… trains</span>' +
+        '<span class="lcompact">· …</span>';
       chipsByLetter[letter] = chip;
-      countEls[letter] = chip.querySelector(".lname");
+      countEls[letter] = { full: chip.querySelector(".lname"), compact: chip.querySelector(".lcompact") };
       chip.addEventListener("click", function () {
         if (clickTimers[letter]) {
           clearTimeout(clickTimers[letter]);
@@ -472,7 +485,8 @@ m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",St
         '<div class="map-fallback">The map could not be loaded (the Leaflet library did not arrive). ' +
         "Check your connection and reload the page. The legend below still shows every line and its live train count.</div>";
     } else {
-      map = L.map("map", { scrollWheelZoom: true }).setView([39.7527, -104.9995], 11);
+      map = L.map("map", { scrollWheelZoom: true, attributionControl: true }).setView([39.7527, -104.9995], 11);
+      map.attributionControl.setPrefix(false);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -487,14 +501,23 @@ m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",St
         allCoords = allCoords.concat(ln.coords);
         L.polyline(ln.coords, { color: r.color, weight: 4, opacity: 0.85 }).addTo(lineGroups[r.name]);
       });
-      if (allCoords.length) map.fitBounds(L.latLngBounds(allCoords), { padding: [18, 18] });
+      if (window.innerWidth <= 640) {
+        map.fitBounds([[39.55, -105.15], [39.87, -104.65]]);
+      } else if (allCoords.length) {
+        map.fitBounds(L.latLngBounds(allCoords), { padding: [18, 18] });
+      }
 
+      var stationGroup = L.layerGroup();
       stops.forEach(function (st) {
         var m = L.circleMarker([st.lat, st.lon], {
           radius: 3.5, color: "#666", weight: 1, fillColor: "#fff", fillOpacity: 1
-        }).addTo(map);
+        }).addTo(stationGroup);
         m.bindTooltip(st.name, { className: "station-tip", direction: "top", offset: [0, -4] });
       });
+      function updateStationVisibility() {
+        if (map.getZoom() >= 12) { stationGroup.addTo(map); }
+        else { map.removeLayer(stationGroup); }
+      }
 
       var union = L.circleMarker([39.7527, -104.9995], {
         radius: 9, color: "#000080", weight: 2.5, fillColor: "#ffd800", fillOpacity: 1
@@ -548,6 +571,28 @@ m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",St
       }
       entry.anim = requestAnimationFrame(step);
     }
+    function trainIcon(letter) {
+      var r = routes[byLetter[letter]];
+      var z = map ? map.getZoom() : 11;
+      var size = z <= 10 ? 16 : (z === 11 ? 20 : 26);
+      var font = size === 16 ? 9 : (size === 20 ? 11 : 13);
+      return L.divIcon({
+        className: "",
+        html: '<div class="train-icon" style="background:' + r.color +
+          ";width:" + size + "px;height:" + size + "px;font-size:" + font + 'px;">' + letter + "</div>",
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
+      });
+    }
+    if (map) {
+      map.on("zoomend", function () {
+        updateStationVisibility();
+        ORDER.forEach(function (letter) {
+          markers[letter].forEach(function (e) { e.marker.setIcon(trainIcon(letter)); });
+        });
+      });
+      updateStationVisibility();
+    }
     function renderTrains() {
       if (!map) return;
       ORDER.forEach(function (letter) {
@@ -566,19 +611,13 @@ m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",St
             glide(best, v.lat, v.lon);
             best.lat = v.lat; best.lon = v.lon;
             best.marker.setPopupContent(popupHtml(v));
+            best.letter = letter;
             next.push(best);
           } else {
-            var r = routes[byLetter[letter]];
-            var icon = L.divIcon({
-              className: "",
-              html: '<div class="train-icon" style="background:' + r.color + ';width:26px;height:26px;">' + letter + "</div>",
-              iconSize: [26, 26],
-              iconAnchor: [13, 13]
-            });
-            var marker = L.marker([v.lat, v.lon], { icon: icon })
+            var marker = L.marker([v.lat, v.lon], { icon: trainIcon(letter) })
               .bindPopup(popupHtml(v))
               .addTo(lineGroups[letter]);
-            next.push({ marker: marker, lat: v.lat, lon: v.lon, anim: null });
+            next.push({ marker: marker, lat: v.lat, lon: v.lon, anim: null, letter: letter });
           }
         });
         pool.forEach(function (e) {
