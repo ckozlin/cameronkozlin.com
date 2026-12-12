@@ -34,13 +34,19 @@
         </p>
       </header>
 
-      <div class="badges">
+      <div class="badges" id="funBadges">
         <a class="badge-bev" href="/bevrankings/">BEV<br>RANKINGS</a>
         <a class="badge-pod" href="/podcasts/">PODCAST<br>STATS</a>
         <a class="badge-mov" href="/movies/">MOVIES</a>
-        <a class="badge-pin" href="/pinball/">PINBALL</a>
         <a class="badge-trn" href="/transit/">TRANSIT</a>
+        <button type="button" class="badge-more" aria-expanded="false">MORE &raquo;</button>
+        <a class="badge-pin badge-extra" href="/pinball/">PINBALL</a>
       </div>
+      <script>
+      (function(){var b=document.getElementById("funBadges"),m=b.querySelector(".badge-more");
+      m.addEventListener("click",function(){var open=b.classList.toggle("open");
+      m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",String(open));});})();
+      </script>
 
       <hr class="rainbow">
       <nav aria-label="Sections">
