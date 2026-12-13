@@ -27,7 +27,6 @@
 
 
 
-  h1 { margin: 8px 4px 2px; font-size: 36px; line-height: 1.05; color: #0b2a5b; }
   main { padding: 10px 4px 6px; }
   .scorebar {
     display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap;
@@ -102,7 +101,6 @@
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 560px) {
     
-    h1 { font-size: 31px; }
     .scorebar { display: grid; grid-template-columns: 1fr 1.25fr auto; }
     .scorecell, .scorecell.small { min-width: 0; }
     .scorecell .val { font-size: 23px; }
@@ -125,7 +123,10 @@
   <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="pinball"></nav>
 <script src="/assets/nav.js"></script>
 
-  <h1>Pinball</h1>
+  <header>
+    <h1>Pinball</h1>
+  </header>
+  <hr class="rainbow">
 
   <main>
     <div class="scorebar">
