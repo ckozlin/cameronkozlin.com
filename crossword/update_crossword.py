@@ -38,8 +38,8 @@ def fetch_csv(email, password):
     url, html = get("https://xwstats.com/login/auth0?next=/data")
     if "auth0.com" not in url:
         raise RuntimeError(f"expected Auth0 redirect, landed on {url}")
-    if re.search(r"captcha|recaptcha|hcaptcha|turnstile", html, re.I):
-        raise RuntimeError("Auth0 login page presents a captcha; scripted login blocked")
+    if re.search(r'class="[^"]*(g-recaptcha|h-captcha|cf-turnstile)|data-sitekey', html, re.I):
+        raise RuntimeError("Auth0 login page presents a captcha widget; scripted login blocked")
     # Collect hidden form fields (state, csrf, etc.)
     fields = {}
     for m in re.finditer(r'<input[^>]+type="hidden"[^>]*>', html):
@@ -59,7 +59,12 @@ def fetch_csv(email, password):
     with opener.open(req, timeout=30) as r:
         final_url, body = r.geturl(), r.read().decode("utf-8", "replace")
     if "auth0.com" in final_url:
-        raise RuntimeError("Auth0 login did not complete (bad credentials or bot check)")
+        title = re.search(r"<title>([^<]*)</title>", body)
+        raise RuntimeError(
+            "Auth0 login did not complete (bad credentials or bot check); "
+            f"landed on {urllib.parse.urlparse(final_url).path}, "
+            f"title={title.group(1) if title else '?'!r}, "
+            f"captcha_widget={bool(re.search(r'g-recaptcha|h-captcha|cf-turnstile|data-sitekey', body, re.I))}")
     # Find the CSV download on the data page
     _, data_html = get("https://xwstats.com/data")
     m = re.search(r'href="([^"]*(?:csv|download|export)[^"]*)"', data_html, re.I)
