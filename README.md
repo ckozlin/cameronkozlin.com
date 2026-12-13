@@ -12,12 +12,12 @@ Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No b
 - `pinball/index.html` — Playable Space Cadet-style pinball (3 pop bumpers, slingshots, small corner ramps, standup targets, rollover lanes, plunger, 3 balls, extra ball at 10,000). In the badge navs (under MORE).
 - `crossword/index.html` — Crossword Stats (NYT crossword solve history from XW Stats, reads `crossword/data.json`; Overview tiles + per-year panels with `?year=` links). In the badge navs (visible row, teal).
 
-Fun-page nav: every fun page carries the same badge row as the homepage (HOME, Bev Rankings, Podcast Stats, Movies, Crossword Stats, MORE; Pinball and Transit under MORE, current page pressed, pages under MORE start expanded). The badge list lives in one place — `assets/nav.js` renders it into each page's `data-fun-nav` placeholder. Adding a fun page = one line in the `BADGES` config in `assets/nav.js` (visible row or `extra: true` for under MORE) plus the page file with its placeholder.
+Fun-page nav: every fun page carries the same badge row as the homepage (HOME, Bev Rankings, Podcast Stats, Movies, Crossword Stats, MORE; Pinball and Transit under MORE, current page pressed, nav starts collapsed on every page). The badge list lives in one place — `assets/nav.js` renders it into each page's `data-fun-nav` placeholder. Adding a fun page = one line in the `BADGES` config in `assets/nav.js` (visible row or `extra: true` for under MORE) plus the page file with its placeholder.
 
 ## Assets
 
 - `assets/styles.css` — homepage styling
-- `assets/fun.css` — shared fun-page components (badge nav, year links, totals tiles, window-game overlay styles); every page links it instead of inlining copies
+- `assets/fun.css` — shared fun-page components: the unified window frame (starfield body, beveled window, titlebar, marquee, cream inner; scoped to `body.fun-page` so the homepage is untouched), badge nav, year links, totals tiles, window-game overlay styles. Fun pages link it before their inline `<style>`, which holds only content CSS plus small overrides (body font, `.page` max-width, `.inner` padding where needed).
 - `assets/nav.js` — badge nav config + renderer, and the shared year-link selector used by Podcasts and Crossword Stats
 - `assets/vinyls.js` — Greatest Hits records
 - `assets/counter.js` — Abacus visitor counter
