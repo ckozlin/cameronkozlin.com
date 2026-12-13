@@ -22,8 +22,7 @@
     var extraCls = home ? "badge-extra" : "fun-badge-extra";
     var current = null;
     BADGES.forEach(function (b) { if (b.key === page) current = b; });
-    var open = !!(current && current.extra);
-    if (open) el.classList.add("open");
+    var open = false;
 
     var html = "";
     BADGES.forEach(function (b) {
