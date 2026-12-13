@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <title>Cameron Kozlin — Welcome to My Homepage!</title>
 <link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/fun.css">
 </head>
 <body>
 <div class="page">
@@ -34,20 +35,8 @@
         </p>
       </header>
 
-      <div class="badges" id="funBadges">
-        <a class="badge-bev" href="/bevrankings/">BEV<br>RANKINGS</a>
-        <a class="badge-pod" href="/podcasts/">PODCAST<br>STATS</a>
-        <a class="badge-mov" href="/movies/">MOVIES</a>
-        <a class="badge-xw" href="/crossword/">CROSSWORD<br>STATS</a>
-        <button type="button" class="badge-more" aria-expanded="false">MORE &raquo;</button>
-        <a class="badge-pin badge-extra" href="/pinball/">PINBALL</a>
-        <a class="badge-trn badge-extra" href="/transit/">TRANSIT</a>
-      </div>
-      <script>
-      (function(){var b=document.getElementById("funBadges"),m=b.querySelector(".badge-more");
-      m.addEventListener("click",function(){var open=b.classList.toggle("open");
-      m.innerHTML=open?"&laquo; LESS":"MORE &raquo;";m.setAttribute("aria-expanded",String(open));});})();
-      </script>
+      <div class="badges" id="funBadges" data-fun-nav data-page="home"></div>
+      <script src="assets/nav.js"></script>
 
       <hr class="rainbow">
       <nav aria-label="Sections">
@@ -159,50 +148,6 @@
 <script src="assets/vinyls.js"></script>
 <script src="assets/counter.js"></script>
 
-<div class="egg-overlay" id="eggOverlay" hidden>
-  <div class="egg-window" role="dialog" aria-modal="true" aria-labelledby="eggTitle">
-    <div class="egg-titlebar">
-      <span id="eggTitle">minesweeper.exe</span>
-      <button type="button" class="egg-x" id="eggClose" aria-label="Close this window">×</button>
-    </div>
-    <div class="egg-body">
-
-      <section class="egg-panel" id="panel-mines" aria-label="Minesweeper game">
-        <div class="egg-row">
-          <span class="egg-stat" id="mineCount">Mines: 10</span>
-          <button type="button" class="retro-btn" id="mineReset">New game</button>
-          <button type="button" class="retro-btn" id="flagMode" aria-pressed="false">Flag: off</button>
-        </div>
-        <div class="mine-grid" id="mineGrid" role="group" aria-label="Minesweeper board, 8 by 8, 10 mines"></div>
-        <p class="egg-status" id="mineStatus" role="status">Click a square — the first click is always safe.</p>
-        <p class="egg-help">Right-click a square (or press F while it's focused) to plant a flag. On touch, turn Flag on, then tap squares.</p>
-      </section>
-
-      <section class="egg-panel" id="panel-snake" aria-label="Snake game" hidden>
-        <div class="egg-row">
-          <span class="egg-stat" id="snakeScore">Score: 0</span>
-          <button type="button" class="retro-btn" id="snakeToggle">Start</button>
-        </div>
-        <canvas id="snakeCanvas" width="300" height="300" aria-label="Snake game board"></canvas>
-        <p class="egg-status" id="snakeStatus" role="status">The snake has been minimized. Press Start, then steer with arrow keys, WASD, a swipe, or the pad.</p>
-        <div class="dpad" role="group" aria-label="Snake direction pad">
-          <button type="button" class="retro-btn d-up" data-dir="up" aria-label="Steer up">▲</button>
-          <button type="button" class="retro-btn d-left" data-dir="left" aria-label="Steer left">◀</button>
-          <button type="button" class="retro-btn d-down" data-dir="down" aria-label="Steer down">▼</button>
-          <button type="button" class="retro-btn d-right" data-dir="right" aria-label="Steer right">▶</button>
-        </div>
-      </section>
-
-      <section class="egg-panel" id="panel-ttt" aria-label="Tic-tac-toe game" hidden>
-        <p class="egg-status ttt-status" id="tttStatus" role="status">Win to close.</p>
-        <div class="ttt-grid" id="tttGrid" role="group" aria-label="Tic-tac-toe board"></div>
-        <div class="ttt-row">
-          <button type="button" class="retro-btn" id="tttReset">Play again</button>
-        </div>
-      </section>
-
-    </div>
-  </div>
 </div>
 
 <script src="assets/games.js"></script>
