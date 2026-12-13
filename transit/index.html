@@ -9,71 +9,30 @@
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
 <title>Denver Transit — Cameron Kozlin</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/assets/fun.css">
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: #008080;
-    background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
-    background-size: 22px 22px;
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-    color: #111;
-    padding: 18px 12px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-    padding-bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-  }
+  body.fun-page{font-family:Verdana,Geneva,Tahoma,sans-serif}
+  .fun-page .page{max-width:1080px}
+  .fun-page .inner{padding:14px 16px 16px}
+  
+  
+  
 
   /* ---------- 90s window frame ---------- */
-  .window {
-    max-width: 1080px;
-    margin: 0 auto;
-    background: #c0c0c0;
-    border: 3px solid;
-    border-color: #f4f4f4 #404040 #404040 #f4f4f4;
-    box-shadow: 6px 6px 0 rgba(0,0,0,.35);
-    padding: 3px;
-  }
-  .titlebar {
-    display: flex; align-items: center; justify-content: space-between;
-    background: linear-gradient(90deg, #000080, #1084d0);
-    padding: 4px 4px 4px 10px;
-    min-height: 32px;
-  }
-  .titlebar .ttl {
-    color: #fff; font-weight: bold; font-size: 13px; font-family: Verdana, Geneva, sans-serif;
-    letter-spacing: .2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
-  .win-btns { display: flex; gap: 3px; flex: none; margin-left: 10px; }
-  .win-btn {
-    width: 28px; height: 24px; min-height: 24px;
-    background: #c0c0c0; color: #000;
-    border: 2px outset #ffffff;
-    font-family: Verdana, sans-serif; font-size: 12px; font-weight: bold; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-    cursor: default; padding: 0;
-  }
-  .win-btn:active { border-style: inset; }
+  
+  
+  
+  
+  
+  
 
-  .content {
-    background: #fffff2;
-    border: 2px solid;
-    border-color: #7b7b7b #ffffff #ffffff #7b7b7b;
-    margin-top: 3px;
-    padding: 14px 16px 16px;
-  }
+  
 
   /* ---------- fun-page nav ---------- */
-  .funnav {
-    font-family: "Times New Roman", Times, serif;
-    text-align: center;
-    font-size: 18px;
-    padding: 2px 0 10px;
-    border-bottom: 1px solid #b9b49a;
-    margin-bottom: 14px;
-    line-height: 1.5;
-  }
-  .funnav a { color: #0000cc; text-decoration: underline; padding: 6px 2px; display: inline-block; }
-  .funnav a:visited { color: #551a8b; }
-  .funnav .star { color: #b58900; padding: 0 2px; }
+  
+  
+  
+  
 
   h1 {
     font-family: "Times New Roman", Times, serif;
@@ -162,10 +121,10 @@
   }
 
   @media (max-width: 640px) {
-    body { padding: 8px 6px; padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    .content { padding: 10px 9px 12px; }
+    
+    
     h1 { font-size: 27px; }
-    .funnav { font-size: 16px; }
+    
     #map { height: 400px; }
     .chip { min-height: 40px; }
   }
@@ -183,20 +142,20 @@
     .union-label { font-size: 10px; padding: 1px 5px; }
   }
 </style>
-<link rel="stylesheet" href="/assets/fun.css">
 </head>
-<body>
-  <div class="window" role="main">
+<body class="fun-page">
+  <div class="page"><div class="window" role="main">
     <div class="titlebar">
-      <span class="ttl">Denver Transit</span>
-      <span class="win-btns">
-        <button class="win-btn" type="button" data-egg="snake" aria-label="Minimize">_</button>
-        <button class="win-btn" type="button" data-egg="mines" aria-label="Maximize">□</button>
-        <button class="win-btn" type="button" data-egg="ttt" aria-label="Close">×</button>
+      <span>Denver Transit</span>
+      <span class="dots">
+        <button type="button" data-egg="snake" aria-label="Minimize">_</button>
+        <button type="button" data-egg="mines" aria-label="Maximize">□</button>
+        <button type="button" data-egg="ttt" aria-label="Close">×</button>
       </span>
     </div>
 
-    <div class="content">
+    <div class="inner">
+      <div class="marquee" aria-hidden="true"><span>★ denver transit ★ live RTD trains ★ every rail line, one map ★ careful minimizing around here ★</span></div>
       <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="transit"></nav>
 <script src="/assets/nav.js"></script>
 
@@ -212,7 +171,7 @@
 
       <p class="foot">Data from RTD&rsquo;s free <a href="https://www.rtd-denver.com/open-records/open-spatial-information" target="_blank" rel="noopener">GTFS</a> and GTFS-Realtime feeds &middot; Map &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
     </div>
-  </div>
+  </div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
