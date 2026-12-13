@@ -123,9 +123,7 @@
 <script src="/assets/nav.js"></script><p style="text-align:left;margin:2px 0 0"><span class="updated" id="updated"></span></p>
 
       <header>
-        <p class="welcome">~ Now playing ~</p>
         <h1>Podcast Recap</h1>
-        <p class="subtitle" id="subtitle"></p>
       </header>
 
       <hr class="rainbow">
@@ -484,7 +482,6 @@ var PODCAST_DATA = {
       "★ Podcast recap ★ " + Y.totals.hours + " hours in " + Y.year +
       " ★ Top show: " + Y.topShows[0].name + " ★ Careful minimizing around here ★";
     $("updated").textContent = "Last updated " + D.lastUpdated;
-    $("subtitle").textContent = Y.subtitle;
   }
 
   function renderTotals() {
