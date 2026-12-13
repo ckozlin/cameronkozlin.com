@@ -42,7 +42,6 @@
   .bevel-btn:focus-visible{outline:2px dashed #000080;outline-offset:2px}
   .bevel-btn:disabled{color:#777;cursor:default;background:#c8c8c8;border-style:outset}
   .bevel-btn:disabled:hover{background:#c8c8c8}
-  .updated{font-family:"Courier New",monospace;font-size:14px;font-weight:bold;color:#cc0000}
   h2{
     font-family:Verdana,sans-serif;font-size:20px;color:#fff;background:#000080;
     padding:6px 12px;margin:34px 0 16px;letter-spacing:.04em;box-shadow:3px 3px 0 #999;
@@ -138,7 +137,6 @@
       <div id="yearPanel"></div>
 
       <footer>
-        <p id="footerNote"></p>
         <p class="best">Best viewed at 800×600 in Netscape Navigator 4.0 · © Cameron Kozlin</p>
       </footer>
     </div>
@@ -233,8 +231,7 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
     +tile(o.totalSolves.toLocaleString("en-US"),"Total solves")
     +tile(o.avgLast90.toFixed(1)+" min","Average solve, last 90 days")
     +tile(Math.round(o.totalHours).toLocaleString("en-US"),"Total hours");
-  $("updated").textContent="Updated "+fmtDate(data.updated);
-  $("footerNote").textContent="Data from XW Stats · Updated "+fmtDate(data.updated);
+  $("updated").textContent="Last solve "+fmtDate(data.updated);
   $("ticker").textContent="*** Crossword Stats *** Current streak: "+o.streak+" *** Total solves: "+o.totalSolves.toLocaleString("en-US")+" *** ";
   var years=Object.keys(data.years).sort();
   var params=new URLSearchParams(location.search);
