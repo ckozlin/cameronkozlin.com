@@ -162,4 +162,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print(f"::error::update_crossword failed: {type(e).__name__}: {e}")
+        raise
