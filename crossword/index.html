@@ -202,7 +202,7 @@ function ctorRows(list){
 function renderYear(data,year){
   var y=data.years[year];
   var html='<section class="totals" aria-label="'+year+' totals">'
-    +tile(y.solves,"Solves",y.completionPct.toFixed(1).replace(/\.0$/,"")+"%")
+    +tile(y.solves,"Solves")
     +tile(y.avg.toFixed(1)+" min","Average")
     +tile(y.median.toFixed(1)+" min","Median")
     +tile(y.hours.toFixed(1),"Hours")
