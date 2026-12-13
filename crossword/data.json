@@ -1,0 +1,329 @@
+{
+ "updated": "2026-12-11",
+ "overview": {
+  "streak": 210,
+  "streakThrough": "2026-12-11",
+  "totalSolves": 1063,
+  "avgLast90": 18.4,
+  "totalHours": 471.5
+ },
+ "years": {
+  "2022": {
+   "solves": 90,
+   "attempted": 148,
+   "completionPct": 60.8,
+   "avg": 34.1,
+   "median": 29.5,
+   "hours": 51.1,
+   "weekdayAvg": {
+    "Mo": 13.8,
+    "Tu": 22.4,
+    "We": 29.8,
+    "Th": 40.7,
+    "Fr": 38.5,
+    "Sa": 42.5,
+    "Su": 112.3
+   },
+   "monthlyAvg": {
+    "1": 22.3,
+    "2": 41.5,
+    "3": 28.8,
+    "4": 20.7,
+    "5": null,
+    "6": null,
+    "7": null,
+    "8": null,
+    "9": null,
+    "10": 38.3,
+    "11": 27.4,
+    "12": 44.3
+   },
+   "fastest": {
+    "date": "2022-03-28",
+    "day": "Mo",
+    "minutes": 5.8
+   },
+   "slowest": {
+    "date": "2022-12-04",
+    "day": "Su",
+    "minutes": 187.7
+   },
+   "constructorsFastest": [],
+   "constructorsSlowest": []
+  },
+  "2023": {
+   "solves": 217,
+   "attempted": 245,
+   "completionPct": 88.6,
+   "avg": 29.0,
+   "median": 26.8,
+   "hours": 105.0,
+   "weekdayAvg": {
+    "Mo": 9.1,
+    "Tu": 13.8,
+    "We": 23.0,
+    "Th": 37.6,
+    "Fr": 34.2,
+    "Sa": 41.0,
+    "Su": 64.3
+   },
+   "monthlyAvg": {
+    "1": 28.4,
+    "2": 30.1,
+    "3": 34.4,
+    "4": 29.2,
+    "5": 26.1,
+    "6": 26.7,
+    "7": 28.0,
+    "8": 31.4,
+    "9": 14.0,
+    "10": null,
+    "11": 40.6,
+    "12": null
+   },
+   "fastest": {
+    "date": "2023-07-24",
+    "day": "Mo",
+    "minutes": 4.9
+   },
+   "slowest": {
+    "date": "2023-08-13",
+    "day": "Su",
+    "minutes": 118.5
+   },
+   "constructorsFastest": [
+    {
+     "name": "Joe Deeney",
+     "solves": 4,
+     "pct": 76
+    },
+    {
+     "name": "Emily Carroll",
+     "solves": 3,
+     "pct": 82
+    },
+    {
+     "name": "Michael Schlossberg",
+     "solves": 4,
+     "pct": 99
+    }
+   ],
+   "constructorsSlowest": [
+    {
+     "name": "Simeon Seigel",
+     "solves": 4,
+     "pct": 112
+    },
+    {
+     "name": "Aaron M. Rosenberg",
+     "solves": 3,
+     "pct": 108
+    },
+    {
+     "name": "Brandon Koppy",
+     "solves": 4,
+     "pct": 105
+    }
+   ]
+  },
+  "2024": {
+   "solves": 149,
+   "attempted": 149,
+   "completionPct": 100.0,
+   "avg": 28.3,
+   "median": 25.8,
+   "hours": 70.2,
+   "weekdayAvg": {
+    "Mo": 8.7,
+    "Tu": 13.1,
+    "We": 21.9,
+    "Th": 32.8,
+    "Fr": 32.1,
+    "Sa": 40.3,
+    "Su": 52.1
+   },
+   "monthlyAvg": {
+    "1": null,
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": 32.1,
+    "7": 25.0,
+    "8": 31.5,
+    "9": 26.1,
+    "10": 25.8,
+    "11": 63.2,
+    "12": 27.3
+   },
+   "fastest": {
+    "date": "2024-08-12",
+    "day": "Mo",
+    "minutes": 4.5
+   },
+   "slowest": {
+    "date": "2024-06-16",
+    "day": "Su",
+    "minutes": 87.6
+   },
+   "constructorsFastest": [
+    {
+     "name": "Kareem Ayas",
+     "solves": 3,
+     "pct": 88
+    }
+   ],
+   "constructorsSlowest": []
+  },
+  "2025": {
+   "solves": 259,
+   "attempted": 263,
+   "completionPct": 98.5,
+   "avg": 28.3,
+   "median": 24.4,
+   "hours": 122.0,
+   "weekdayAvg": {
+    "Mo": 9.9,
+    "Tu": 13.5,
+    "We": 19.7,
+    "Th": 29.8,
+    "Fr": 33.4,
+    "Sa": 40.9,
+    "Su": 52.9
+   },
+   "monthlyAvg": {
+    "1": 45.0,
+    "2": null,
+    "3": null,
+    "4": 29.2,
+    "5": 27.2,
+    "6": 29.1,
+    "7": 23.6,
+    "8": 30.2,
+    "9": 28.8,
+    "10": 27.6,
+    "11": 30.2,
+    "12": 28.8
+   },
+   "fastest": {
+    "date": "2025-06-30",
+    "day": "Mo",
+    "minutes": 5.2
+   },
+   "slowest": {
+    "date": "2025-10-05",
+    "day": "Su",
+    "minutes": 120.2
+   },
+   "constructorsFastest": [
+    {
+     "name": "Ryan Judge",
+     "solves": 3,
+     "pct": 59
+    },
+    {
+     "name": "Rena Cohen",
+     "solves": 3,
+     "pct": 75
+    },
+    {
+     "name": "Sam Ezersky",
+     "solves": 3,
+     "pct": 78
+    }
+   ],
+   "constructorsSlowest": [
+    {
+     "name": "Simeon Seigel",
+     "solves": 3,
+     "pct": 136
+    },
+    {
+     "name": "John Kugelman",
+     "solves": 4,
+     "pct": 129
+    },
+    {
+     "name": "Adam Wagner",
+     "solves": 3,
+     "pct": 119
+    }
+   ]
+  },
+  "2026": {
+   "solves": 336,
+   "attempted": 336,
+   "completionPct": 100.0,
+   "avg": 20.8,
+   "median": 16.3,
+   "hours": 116.3,
+   "weekdayAvg": {
+    "Mo": 6.9,
+    "Tu": 9.1,
+    "We": 13.4,
+    "Th": 19.9,
+    "Fr": 25.3,
+    "Sa": 31.7,
+    "Su": 39.4
+   },
+   "monthlyAvg": {
+    "1": 22.1,
+    "2": 21.5,
+    "3": 20.5,
+    "4": 23.3,
+    "5": 23.0,
+    "6": 21.2,
+    "7": 22.2,
+    "8": 20.5,
+    "9": 18.0,
+    "10": 19.5,
+    "11": 18.5,
+    "12": 17.5
+   },
+   "fastest": {
+    "date": "2026-09-15",
+    "day": "Tu",
+    "minutes": 3.2
+   },
+   "slowest": {
+    "date": "2026-04-05",
+    "day": "Su",
+    "minutes": 118.0
+   },
+   "constructorsFastest": [
+    {
+     "name": "Adrian Johnson",
+     "solves": 4,
+     "pct": 55
+    },
+    {
+     "name": "Nate Cardin",
+     "solves": 3,
+     "pct": 57
+    },
+    {
+     "name": "Joe Marquez",
+     "solves": 3,
+     "pct": 63
+    }
+   ],
+   "constructorsSlowest": [
+    {
+     "name": "Katie Hoody",
+     "solves": 5,
+     "pct": 123
+    },
+    {
+     "name": "John Kugelman",
+     "solves": 4,
+     "pct": 122
+    },
+    {
+     "name": "Daniel Bodily",
+     "solves": 3,
+     "pct": 119
+    }
+   ]
+  }
+ }
+}
