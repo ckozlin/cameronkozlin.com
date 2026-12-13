@@ -202,3 +202,9 @@ body.fun-page{
 .ttt-cell.x{color:#000080}
 .ttt-cell.o{color:#cc0000}
 .ttt-cell.win{background:#ffff99;border-style:inset}
+
+
+/* --- Page title (all fun pages): centered navy h1 + rainbow rule --- */
+.fun-page header{text-align:center;margin-top:14px}
+.fun-page h1{font-family:"Times New Roman",Times,serif;margin:6px 0 2px;font-size:clamp(38px,8vw,60px);line-height:1.02;color:#000080;text-shadow:2px 2px 0 #7fb2e5}
+.fun-page .rainbow{height:6px;border:0;margin:22px 0;background:linear-gradient(90deg,red,orange,#e6c200,green,blue,indigo,violet)}
