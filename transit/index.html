@@ -34,13 +34,6 @@
   
   
 
-  h1 {
-    font-family: "Times New Roman", Times, serif;
-    font-size: 34px; margin: 0 0 4px; text-align: center; color: #000040;
-  }
-  .sub {
-    text-align: center; font-size: 13px; margin: 0 0 14px; color: #333;
-  }
 
   /* ---------- map ---------- */
   .map-frame {
@@ -123,7 +116,6 @@
   @media (max-width: 640px) {
     
     
-    h1 { font-size: 27px; }
     
     #map { height: 400px; }
     .chip { min-height: 40px; }
@@ -159,8 +151,10 @@
       <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="transit"></nav>
 <script src="/assets/nav.js"></script>
 
-      <h1>Denver Transit</h1>
-      <p class="sub">Live RTD trains through Union Station — every rail line in the Denver metro, on one map.</p>
+      <header>
+        <h1>Denver Transit</h1>
+      </header>
+      <hr class="rainbow">
 
       <div class="map-frame"><div id="map" aria-label="Map of Denver RTD rail lines and live train positions"></div></div>
 
