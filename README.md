@@ -6,9 +6,9 @@ Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No b
 
 - `index.html` — homepage. Fun badges (Bev Rankings, Podcast Stats, Movies, Crossword Stats, plus Pinball and Transit under a MORE badge) lead at the top; the resume nav (Experience/Education/Skills/Updates) sits below them.
 - `podcasts/index.html` — Podcast Recap (Overcast data, 2021–2026, `?year=` links; updated from monthly Overcast export)
-- `bevrankings/index.html` — Bev Rankings mirror (fetches live data from Cameron's Supabase profile, `data.json` fallback)
+- `bevrankings/index.html` — Bev Rankings mirror (fetches live data from Cameron's Supabase profile, `data.json` fallback; edit the mirror export source, not this file, or regeneration wipes changes)
 - `movies/index.html` — Movies (Letterboxd diary, reads `movies/data.json`)
-- `transit/index.html` — Denver Transit live map (RTD rail lines + live train positions, polling a Cloudflare Worker proxy every 20s; geometry in `transit/network.json`, direction/stop lookups in `transit/trips.json`, regenerate both with `transit/update_transit.py` when RTD changes schedules). In the badge navs (under MORE).
+- `transit/index.html` — Denver Transit live map (RTD rail lines + live train positions, polling a Cloudflare Worker proxy every 20s (aged-breeze-573c.camkozz37.workers.dev, source in ~/workspace/transit-mockup/worker.js; RTD feed has no CORS, hence the proxy); geometry in `transit/network.json`, direction/stop lookups in `transit/trips.json`, regenerate both with `transit/update_transit.py` when RTD changes schedules). In the badge navs (under MORE).
 - `pinball/index.html` — Playable Space Cadet-style pinball (3 pop bumpers, slingshots, small corner ramps, standup targets, rollover lanes, plunger, 3 balls, extra ball at 10,000). In the badge navs (under MORE).
 - `crossword/index.html` — Crossword Stats (NYT crossword solve history from XW Stats, reads `crossword/data.json`; Overview tiles + per-year panels with `?year=` links). In the badge navs (visible row, teal).
 
@@ -17,7 +17,7 @@ Fun-page nav: every fun page carries the same badge row as the homepage (HOME, B
 ## Assets
 
 - `assets/styles.css` — homepage styling
-- `assets/fun.css` — shared fun-page components: the unified window frame (starfield body, beveled window, titlebar, marquee, cream inner; scoped to `body.fun-page` so the homepage is untouched), badge nav, year links, totals tiles, window-game overlay styles. Fun pages link it before their inline `<style>`, which holds only content CSS plus small overrides (body font, `.page` max-width, `.inner` padding where needed).
+- `assets/fun.css` — shared fun-page components: the unified window frame (starfield body, beveled window, titlebar, marquee, cream inner; scoped to `body.fun-page` so the homepage is untouched), badge nav, year links, totals tiles, page title (navy h1 + rainbow rule), window-game overlay styles. Fun pages link it before their inline `<style>`, which holds only content CSS plus small overrides (body font, `.page` max-width, `.inner` padding where needed).
 - `assets/nav.js` — badge nav config + renderer, and the shared year-link selector used by Podcasts and Crossword Stats
 - `assets/vinyls.js` — Greatest Hits records
 - `assets/counter.js` — Abacus visitor counter
