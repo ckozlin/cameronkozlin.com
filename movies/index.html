@@ -6,29 +6,70 @@
     <meta name="color-scheme" content="light" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
     <title>Movies — Cameron's Homepage</title>
-    <link rel="stylesheet" href="/assets/fun.css">
-<style>
-  body.fun-page{font-family:Verdana,Geneva,Arial,sans-serif}
-  .fun-page .page{max-width:760px}
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-      
-
-
-
-
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 18px 10px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        background-color: #000033;
+        background-image:
+          radial-gradient(1.5px 1.5px at 22px 34px, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 130px 90px, #cfe4ff 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 210px 18px, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 70px 160px, #ffe9f4 50%, transparent 51%),
+          radial-gradient(1px 1px at 280px 140px, #fff 50%, transparent 51%),
+          radial-gradient(2px 2px at 340px 60px, #fff8d6 50%, transparent 51%);
+        background-size: 380px 200px;
+        font-family: Verdana, Geneva, Arial, sans-serif;
+        color: #111;
+      }
+      .window {
+        max-width: 760px;
+        margin: 0 auto;
+        background: #c0c0c0;
+        border: 3px outset #e8e8e8;
+        padding: 4px;
+        box-shadow: 6px 6px 0 rgba(0,0,0,.45);
+      }
+      .titlebar {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: linear-gradient(90deg, #000080, #1084d0);
+        color: #fff; font-family: Verdana, Geneva, sans-serif; font-size: 13px; font-weight: bold;
+        padding: 6px 8px;
+      }
+      .titlebar .btns { display: flex; gap: 3px; }
+      .titlebar .btns button{
+  width:28px;height:24px;background:#c0c0c0;color:#000;border:2px outset #fff;
+  display:grid;place-items:center;font-family:Verdana,Geneva,sans-serif;
+  font-size:12px;font-weight:bold;line-height:1;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+      .titlebar .btns button:hover{background:#d8d8d8}
+      .titlebar .btns button:active{border-style:inset}
+      .titlebar .btns button:focus-visible{outline:2px dashed #fff;outline-offset:2px}
+      .page {
+        background: #ffffe8;
+        border: 2px inset #e8e8e8;
+        padding: 16px 18px 22px;
+        margin-top: 4px;
+      }
+      .marquee {
+        background: #000; color: #33ff66; border: 2px inset #888;
+        font-family: "Courier New", monospace; font-size: 15px;
+        padding: 7px 0; margin-bottom: 16px; white-space: nowrap; overflow: hidden;
+      }
+      .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .home-btn {
+        display: inline-block; min-height: 36px; padding: 8px 22px;
+        background: #c0c0c0; border: 3px outset #e8e8e8;
+        color: #000; font-weight: bold; font-size: 16px; text-decoration: none;
+      }
+      .home-btn:active { border-style: inset; }
+      .crosslinks{font-family:"Times New Roman",Times,serif;display:flex;align-items:center;gap:4px;font-weight:bold;font-size:clamp(10px,3.1vw,15px);justify-content:center;white-space:nowrap;color:#000080;margin:14px 0 0}
+.crosslinks .home-link{color:#0000cc;text-decoration:none;padding:8px 2px}
+.crosslinks .links{text-align:center;white-space:nowrap}
+.crosslinks .updated{font-size:11px;text-align:right}
+.crosslinks .links a{color:#0000cc;display:inline-block;padding:8px 2px}
 
       .updated { font-family: "Courier New", monospace; font-weight: bold; color: #c00; font-size: 15px; }
       .kicker { text-align: center; letter-spacing: .35em; color: #000080; font-size: 14px; margin: 26px 0 2px; }
@@ -116,32 +157,34 @@
       footer { text-align: center; margin-top: 28px; font-size: 13px; color: #444; }
       footer a { color: #0000cc; display: inline-block; padding: 8px 4px; }
       @media (max-width: 540px) {
-        
+        .page { padding: 14px 12px 20px; }
         .stat b { font-size: 26px; }
         .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 10px; }
         .row { grid-template-columns: 40px 1fr; }
         .row .side { grid-column: 2; text-align: left; }
       }
-      
+      @media (prefers-reduced-motion: reduce) {
+        .marquee marquee { animation: none; }
+      }
     
 
 </style>
-  </head>
-  <body class="fun-page">
-    <div class="page"><div class="window">
+  <link rel="stylesheet" href="/assets/fun.css">
+</head>
+  <body>
+    <div class="window">
       <div class="titlebar">
         <span>Cameron's Homepage</span>
-        <span class="dots"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
+        <span class="btns"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
       </div>
-      <div class="inner">
-        <div class="marquee" aria-hidden="true"><span id="marquee">★ movies ★ every watch, logged ★</span></div>
+      <div class="page">
+        <div class="marquee"><marquee id="marquee" scrollamount="5">★ movies ★ every watch, logged ★</marquee></div>
 
         <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="movies"></nav>
 <script src="/assets/nav.js"></script><p style="text-align:left;margin:2px 0 0"><span class="updated" id="updated"></span></p>
 
         <p class="kicker">~ NOW SHOWING ~</p>
         <h1>Movies</h1>
-        <p class="subtitle">every watch, logged</p>
         <div class="rainbow"></div>
 
         <div id="content">
@@ -150,7 +193,7 @@
 
         <footer>thanks for stopping by ★</footer>
       </div>
-    </div></div>
+    </div>
 
     <script>
       // data.json sits next to this page and is regenerated from the
