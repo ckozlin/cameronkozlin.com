@@ -1,0 +1,40 @@
+name: Update podcast stats
+
+# Monthly: log into Overcast, download the extended OPML export,
+# regenerate podcasts/data.json, commit if it changed.
+# Needs repo secrets OVERCAST_EMAIL and OVERCAST_PASSWORD.
+
+on:
+  schedule:
+    - cron: "17 14 1 * *" # 1st of the month, 14:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download Overcast export
+        env:
+          OVERCAST_EMAIL: ${{ secrets.OVERCAST_EMAIL }}
+          OVERCAST_PASSWORD: ${{ secrets.OVERCAST_PASSWORD }}
+        run: python3 podcasts/fetch_overcast.py /tmp/overcast.opml
+      - name: Regenerate data.json
+        run: python3 podcasts/update_podcasts.py /tmp/overcast.opml podcasts/data.json
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- podcasts/data.json; then
+            echo "data.json unchanged"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add podcasts/data.json
+            git commit -m "Update podcast stats from Overcast"
+            git push
+          fi
