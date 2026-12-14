@@ -5,7 +5,7 @@ Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No b
 ## Pages
 
 - `index.html` — homepage. Fun badges (Bev Rankings, Podcast Stats, Movies, Crossword Stats, plus Pinball and Transit under a MORE badge) lead at the top; the resume nav (Experience/Education/Skills/Updates) sits below them.
-- `podcasts/index.html` — Podcast Recap (Overcast data, 2021–2026, `?year=` links; updated from monthly Overcast export)
+- `podcasts/index.html` — Podcast Recap (Overcast data, `?year=` links, reads `podcasts/data.json`; years appear automatically as data lands)
 - `bevrankings/index.html` — Bev Rankings mirror (fetches live data from Cameron's Supabase profile, `data.json` fallback; edit the mirror export source, not this file, or regeneration wipes changes)
 - `movies/index.html` — Movies (Letterboxd diary, reads `movies/data.json`)
 - `transit/index.html` — Denver Transit live map (RTD rail lines + live train positions, polling a Cloudflare Worker proxy every 20s (aged-breeze-573c.camkozz37.workers.dev, source in ~/workspace/transit-mockup/worker.js; RTD feed has no CORS, hence the proxy); geometry in `transit/network.json`, direction/stop lookups in `transit/trips.json`, regenerate both with `transit/update_transit.py` when RTD changes schedules). In the badge navs (under MORE).
@@ -26,5 +26,6 @@ Fun-page nav: every fun page carries the same badge row as the homepage (HOME, B
 
 ## Automation
 
+- `.github/workflows/update-podcasts.yml` — monthly (1st, 14:17 UTC), logs into Overcast with repo secrets `OVERCAST_EMAIL`/`OVERCAST_PASSWORD`, downloads the extended OPML export (`podcasts/fetch_overcast.py`), regenerates `podcasts/data.json` (`podcasts/update_podcasts.py`, hours from feed episode durations), commits if changed.
 - `.github/workflows/update-movies.yml` — every 6 hours, runs `movies/update_movies.py` to regenerate `movies/data.json` from the Letterboxd RSS feed (letterboxd.com/ckozlin/rss/) and commits if changed.
 - Crossword data updates nightly outside GitHub Actions (Auth0 captcha blocks scripted login from datacenter IPs): a scheduled check downloads the XW Stats CSV, runs `crossword/update_crossword.py path/to/xwstats.csv` to regenerate `crossword/data.json`, and pushes it.
