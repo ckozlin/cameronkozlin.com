@@ -1,6 +1,6 @@
 {
-  "lastUpdated": "Dec 2, 2026",
-  "allTimePlayed": 2228,
+  "lastUpdated": "Dec 12, 2026",
+  "allTimePlayed": 2236,
   "years": [
     {
       "year": 2021,
@@ -917,16 +917,16 @@
       "year": 2026,
       "subtitle": "2026, so far",
       "totals": {
-        "hours": 547.2,
-        "days": 22.8,
-        "episodes": 325,
+        "hours": 561.0,
+        "days": 23.4,
+        "episodes": 333,
         "shows": 15
       },
       "topShows": [
         {
           "name": "The Bill Simmons Podcast",
-          "hours": 224.3,
-          "episodes": 111
+          "hours": 233.9,
+          "episodes": 116
         },
         {
           "name": "Blank Check with Griffin & David",
@@ -935,8 +935,8 @@
         },
         {
           "name": "The Gator Nation Football Podcast",
-          "hours": 57.3,
-          "episodes": 25
+          "hours": 59.8,
+          "episodes": 26
         },
         {
           "name": "The Mina Kimes Show featuring Lenny",
@@ -945,8 +945,8 @@
         },
         {
           "name": "Dear Hank & John",
-          "hours": 30.4,
-          "episodes": 40
+          "hours": 32.1,
+          "episodes": 42
         },
         {
           "name": "Pablo Torre Finds Out",
@@ -1057,27 +1057,27 @@
         },
         {
           "month": "Dec",
-          "hours": 2.8,
-          "episodes": 1,
+          "hours": 16.6,
+          "episodes": 9,
           "partial": true
         }
       ],
       "completion": [
         {
+          "name": "Dear Hank & John",
+          "pct": 100.0
+        },
+        {
           "name": "The Gator Nation Football Podcast",
           "pct": 100.0
         },
         {
-          "name": "Dear Hank & John",
-          "pct": 96.8
-        },
-        {
           "name": "Blank Check with Griffin & David",
-          "pct": 89.8
+          "pct": 88.1
         },
         {
           "name": "The Bill Simmons Podcast",
-          "pct": 79.3
+          "pct": 79.9
         },
         {
           "name": "Delete This!",
@@ -1085,19 +1085,19 @@
         },
         {
           "name": "The Mina Kimes Show featuring Lenny",
-          "pct": 34.9
+          "pct": 33.6
         },
         {
           "name": "Pablo Torre Finds Out",
-          "pct": 22.3
+          "pct": 21.6
         },
         {
           "name": "Jomboy & Jake Radio",
-          "pct": 20.8
+          "pct": 20.1
         },
         {
           "name": "Wake N Jake",
-          "pct": 14.1
+          "pct": 13.9
         },
         {
           "name": "Talkin' Baseball",
