@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "overview": {
-  "streak": 213,
-  "streakThrough": "2026-12-14",
-  "totalSolves": 1066,
+  "streak": 214,
+  "streakThrough": "2026-12-15",
+  "totalSolves": 1067,
   "avgLast90": 18.7,
-  "totalHours": 472.7
+  "totalHours": 472.8
  },
  "years": {
   "2022": {
@@ -251,12 +251,12 @@
    ]
   },
   "2026": {
-   "solves": 339,
-   "attempted": 339,
+   "solves": 340,
+   "attempted": 340,
    "completionPct": 100.0,
    "avg": 20.8,
-   "median": 16.4,
-   "hours": 117.5,
+   "median": 16.3,
+   "hours": 117.6,
    "weekdayAvg": {
     "Mo": 7.0,
     "Tu": 9.1,
@@ -278,7 +278,7 @@
     "9": 18.0,
     "10": 19.5,
     "11": 18.5,
-    "12": 18.8
+    "12": 18.0
    },
    "fastest": {
     "date": "2026-09-15",
