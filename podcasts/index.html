@@ -193,18 +193,19 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (D) {
 
   /* --- Year selector: one segment per year --- */
   var tabsEl = $("yearTabs");
-  function renderTabs() {
-    renderYearLinks(tabsEl, {
-      years: D.years.map(function (y) { return y.year; }),
-      current: D.years[idx].year,
-      links: true,
-      onSelect: function (year) {
-        for (var i = 0; i < D.years.length; i++) {
-          if (String(D.years[i].year) === String(year)) selectYear(i);
-        }
+  /* Render tabs once: renderYearLinks attaches a click listener, so
+     re-rendering per year change would stack listeners and re-render
+     the page exponentially many times per tap. */
+  var setCurrentYear = renderYearLinks(tabsEl, {
+    years: D.years.map(function (y) { return y.year; }),
+    current: D.years[idx].year,
+    links: true,
+    onSelect: function (year) {
+      for (var i = 0; i < D.years.length; i++) {
+        if (String(D.years[i].year) === String(year)) selectYear(i);
       }
-    });
-  }
+    }
+  });
 
   function renderHeader() {
     $("ticker").textContent =
@@ -438,7 +439,7 @@ fetch("data.json").then(function (r) { return r.json(); }).then(function (D) {
   });
 
   function renderAll() {
-    renderTabs();
+    setCurrentYear(Y.year);
     renderHeader();
     renderTotals();
     renderCompletion();
