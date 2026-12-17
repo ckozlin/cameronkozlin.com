@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-16",
  "overview": {
-  "streak": 214,
-  "streakThrough": "2026-12-15",
-  "totalSolves": 1067,
+  "streak": 215,
+  "streakThrough": "2026-12-16",
+  "totalSolves": 1068,
   "avgLast90": 18.7,
-  "totalHours": 472.8
+  "totalHours": 472.9
  },
  "years": {
   "2022": {
@@ -251,12 +251,12 @@
    ]
   },
   "2026": {
-   "solves": 340,
-   "attempted": 340,
+   "solves": 341,
+   "attempted": 341,
    "completionPct": 100.0,
-   "avg": 20.8,
+   "avg": 20.7,
    "median": 16.3,
-   "hours": 117.6,
+   "hours": 117.8,
    "weekdayAvg": {
     "Mo": 7.0,
     "Tu": 9.1,
@@ -278,7 +278,7 @@
     "9": 18.0,
     "10": 19.5,
     "11": 18.5,
-    "12": 18.0
+    "12": 17.5
    },
    "fastest": {
     "date": "2026-09-15",
@@ -309,6 +309,11 @@
    ],
    "constructorsSlowest": [
     {
+     "name": "Barbara Lin",
+     "solves": 3,
+     "pct": 125
+    },
+    {
      "name": "Katie Hoody",
      "solves": 5,
      "pct": 123
@@ -317,11 +322,6 @@
      "name": "John Kugelman",
      "solves": 4,
      "pct": 122
-    },
-    {
-     "name": "Daniel Bodily",
-     "solves": 3,
-     "pct": 119
     }
    ]
   }
