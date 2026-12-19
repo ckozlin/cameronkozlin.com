@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<title>Flights — Cameron Kozlin</title>
+<link rel="stylesheet" href="/assets/fun.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  body.fun-page{font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.45}
+  @media (max-width:640px){body.fun-page{font-size:16.5px}}
+  h2{
+    font-family:Verdana,sans-serif;font-size:20px;color:#fff;background:#000080;
+    padding:6px 12px;margin:34px 0 16px;letter-spacing:.04em;box-shadow:3px 3px 0 #999;
+  }
+  .map-frame{border:2px inset #bbb;background:#aad3df}
+  #map{height:480px;width:100%;z-index:0}
+  .leaflet-container{font-family:Verdana,sans-serif}
+  .leaflet-control-attribution{font-size:10px}
+  @media (max-width:640px){#map{height:360px}}
+  .airport-label{
+    font-family:"Courier New",monospace;font-weight:bold;font-size:12px;color:#000080;
+    background:rgba(255,255,240,.85);border:1px solid #000080;padding:0 3px;
+    white-space:nowrap;pointer-events:none;
+  }
+  .flight-label{
+    text-align:center;font-family:"Courier New",monospace;font-weight:bold;
+    font-size:15px;color:#00ff66;background:#000;border:2px inset #888;
+    padding:6px 8px;margin:10px 0 0;min-height:20px;letter-spacing:.06em;
+  }
+  .prop-plane{width:34px;height:34px;pointer-events:none;transition:opacity .35s}
+  .prop-plane svg{display:block;width:34px;height:34px;overflow:visible}
+  .prop-blur{transform-origin:17px 3px;animation:prop-spin .12s linear infinite}
+  @keyframes prop-spin{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+  @media (prefers-reduced-motion:reduce){.prop-blur{animation:none}}
+  .trip{padding:10px 0;border-bottom:1px dotted #999}
+  .trip:last-child{border-bottom:0}
+  .trip-head{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#000080}
+  .leg{display:grid;grid-template-columns:86px 1fr auto;gap:4px 10px;align-items:baseline;padding:3px 0}
+  .leg-date{font-family:"Courier New",monospace;font-weight:bold;font-size:14.5px;color:#cc0000;white-space:nowrap}
+  .leg-route{font-size:17px;font-weight:bold;color:#000080;min-width:0}
+  .leg-flight{font-family:"Courier New",monospace;font-weight:bold;font-size:14.5px;white-space:nowrap}
+  .chart-panel{background:#fff;border:2px inset #ddd;padding:14px 10px 8px}
+  .chart-panel svg{display:block;width:100%;height:auto}
+  footer{text-align:center;margin-top:26px;font-size:14.5px}
+  footer p{margin:6px 0}
+  .best{font-family:Verdana,sans-serif;font-size:12.5px;color:#444}
+  @media (max-width:640px){
+    .leg{grid-template-columns:74px 1fr auto}
+    .leg-route{font-size:15.5px}
+    .leg-date,.leg-flight{font-size:13px}
+    .flight-label{font-size:13.5px}
+  }
+</style>
+</head>
+<body class="fun-page">
+<div class="page">
+  <div class="window">
+    <div class="titlebar">
+      <span>Cameron's Homepage</span>
+      <span class="dots"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
+    </div>
+    <div class="inner">
+      <div class="marquee" aria-hidden="true"><span id="ticker"></span></div>
+
+      <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="flights"></nav>
+<script src="/assets/nav.js"></script><p style="text-align:left;margin:2px 0 0"><span class="updated" id="updated"></span></p>
+
+      <header>
+        <h1>Flights</h1>
+      </header>
+
+      <hr class="rainbow">
+
+      <nav class="year-tabs" id="yearTabs" aria-label="Year"></nav>
+      <div id="yearPanel"></div>
+
+      <footer>
+        <p class="best">Best viewed at 800×600 in Netscape Navigator 4.0 · © Cameron Kozlin</p>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var LABEL_POS={DEN:[-34,-8],MSY:[-4,8],TPA:[8,2],IAH:[-36,4],BZE:[8,-4],ORD:[8,-12],BCN:[-6,10],FCO:[8,-4],ATL:[8,4]};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmtDate(iso){var p=iso.split("-");return MONTHS[+p[1]-1]+" "+(+p[2])+", "+p[0]}
+function fmtShort(iso){var p=iso.split("-");return MONTHS[+p[1]-1]+" "+(+p[2])}
+function tile(num,label,sub){return '<div class="total"><b>'+num+'</b><span>'+label+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'}
+function rad(d){return d*Math.PI/180}
+function miles(a,b){
+  var p1=rad(a.lat),p2=rad(b.lat),dp=p2-p1,dl=rad(b.lng-a.lng);
+  var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 3958.8*2*Math.asin(Math.sqrt(h));
+}
+/* Great-circle points via slerp between unit vectors. */
+function arcPoints(a,b,n){
+  function vec(p){var la=rad(p.lat),lo=rad(p.lng);
+    return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]}
+  var u=vec(a),v=vec(b);
+  var dot=Math.min(1,Math.max(-1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]));
+  var om=Math.acos(dot),so=Math.sin(om),pts=[];
+  for(var i=0;i<=n;i++){
+    var t=i/n,f1=Math.sin((1-t)*om)/so,f2=Math.sin(t*om)/so;
+    var x=f1*u[0]+f2*v[0],y=f1*u[1]+f2*v[1],z=f1*u[2]+f2*v[2];
+    pts.push([Math.atan2(z,Math.sqrt(x*x+y*y))*180/Math.PI,Math.atan2(y,x)*180/Math.PI]);
+  }
+  return pts;
+}
+var PROP_SVG='<svg viewBox="0 0 34 34" aria-hidden="true">'
+  +'<ellipse class="prop-blur" cx="17" cy="3" rx="9" ry="1.8" fill="rgba(40,40,40,.45)"/>'
+  +'<circle cx="17" cy="4" r="2" fill="#333"/>'
+  +'<path d="M17 3 L19.5 12 L19 27 L17 30 L15 27 L14.5 12 Z" fill="#c0392b" stroke="#5b1408" stroke-width="1"/>'
+  +'<path d="M15.5 13 L3 19 L3 22 L15.5 19 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
+  +'<path d="M18.5 13 L31 19 L31 22 L18.5 19 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
+  +'<path d="M15.8 26 L9 31 L9 33 L16 30 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
+  +'<path d="M18.2 26 L25 31 L25 33 L18 30 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
+  +'<ellipse cx="17" cy="13" rx="1.8" ry="3.4" fill="#7fb2e5" stroke="#5b1408" stroke-width=".7"/>'
+  +'</svg>';
+
+var map=null,layerGroup=null,planeMarker=null,highlight=null;
+var anim={raf:0,last:0,elapsed:0,legs:[],airports:{},visible:true,onScreen:true,running:false};
+
+function stopAnim(){
+  anim.running=false;
+  if(anim.raf)cancelAnimationFrame(anim.raf);
+  anim.raf=0;
+}
+function legDuration(m){return Math.min(3400,Math.max(950,700+m*0.55))}
+function buildTimeline(legs,airports){
+  var t=0,steps=[];
+  legs.forEach(function(leg,i){
+    var a=airports[leg.from],b=airports[leg.to],m=miles(a,b);
+    if(i>0&&legs[i-1].to!==leg.from){
+      steps.push({kind:"fade",from:legs[i-1].to,to:leg.from,start:t,dur:800});
+      t+=800;
+    }
+    var dur=legDuration(m);
+    steps.push({kind:"fly",leg:leg,pts:arcPoints(a,b,64),start:t,dur:dur});
+    t+=dur;
+    steps.push({kind:"pause",at:leg.to,start:t,dur:450});
+    t+=450;
+  });
+  return {steps:steps,total:t};
+}
+function planeEl(){
+  return planeMarker&&planeMarker.getElement()
+    ?planeMarker.getElement().querySelector(".prop-plane"):null;
+}
+function setPlane(latlng,headingDeg,opacity){
+  if(!planeMarker)return;
+  planeMarker.setLatLng(latlng);
+  var el=planeEl();
+  if(el){
+    el.style.transform="rotate("+headingDeg+"deg)";
+    el.style.opacity=opacity;
+  }
+}
+function headingAt(pts,f){
+  var i=Math.min(pts.length-2,Math.floor(f*(pts.length-1)));
+  var p1=map.latLngToContainerPoint(pts[i]),p2=map.latLngToContainerPoint(pts[i+1]);
+  return Math.atan2(p2.x-p1.x,-(p2.y-p1.y))*180/Math.PI;
+}
+function pointAt(pts,f){
+  var x=f*(pts.length-1),i=Math.min(pts.length-2,Math.floor(x)),t=x-i;
+  return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];
+}
+function animFrame(ts){
+  if(!anim.running)return;
+  if(anim.last&&anim.visible&&anim.onScreen&&!document.hidden){
+    anim.elapsed+=ts-anim.last;
+  }
+  anim.last=ts;
+  var tl=anim.timeline,t=anim.elapsed%tl.total,step=null;
+  for(var i=0;i<tl.steps.length;i++){
+    var s=tl.steps[i];
+    if(t>=s.start&&t<s.start+s.dur){step=s;break}
+  }
+  if(step){
+    var f=(t-step.start)/step.dur;
+    if(step.kind==="fly"){
+      setPlane(pointAt(step.pts,f),headingAt(step.pts,f),1);
+      if(highlight)highlight.setLatLngs(step.pts);
+      var leg=step.leg;
+      var label=fmtShort(leg.date).toUpperCase()+" · "+leg.from+" → "+leg.to
+        +(leg.flight?" · "+leg.flight:"");
+      if($("flightLabel").textContent!==label)$("flightLabel").textContent=label;
+    }else if(step.kind==="pause"){
+      var a=anim.airports[step.at];
+      var el=planeEl();
+      setPlane([a.lat,a.lng],el?anim.lastHeading||0:0,1);
+    }else if(step.kind==="fade"){
+      var from=anim.airports[step.from],to=anim.airports[step.to];
+      if(f<0.5)setPlane([from.lat,from.lng],anim.lastHeading||0,1-f*2);
+      else setPlane([to.lat,to.lng],anim.lastHeading||0,(f-0.5)*2);
+      if(highlight)highlight.setLatLngs([]);
+    }
+    if(step.kind==="fly")anim.lastHeading=headingAt(step.pts,f);
+  }
+  anim.raf=requestAnimationFrame(animFrame);
+}
+function startAnim(legs,airports){
+  stopAnim();
+  anim.airports=airports;
+  anim.timeline=buildTimeline(legs,airports);
+  anim.elapsed=0;anim.last=0;anim.lastHeading=0;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    if(planeMarker){map.removeLayer(planeMarker);planeMarker=null}
+    if(highlight){map.removeLayer(highlight);highlight=null}
+    $("flightLabel").style.display="none";
+    return;
+  }
+  $("flightLabel").style.display="";
+  anim.running=true;
+  anim.raf=requestAnimationFrame(animFrame);
+}
+
+function monthChart(legs,airports){
+  var vals=[],m;
+  for(m=0;m<12;m++)vals.push(0);
+  legs.forEach(function(leg){
+    vals[+leg.date.split("-")[1]-1]+=miles(airports[leg.from],airports[leg.to]);
+  });
+  var max=Math.max.apply(null,vals);
+  var W=720,H=240,base=200,top=24,bw=40,gap=(W-12*bw)/13;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Miles by month">';
+  vals.forEach(function(v,i){
+    var x=gap+i*(bw+gap);
+    if(v>0){
+      var h=(base-top)*v/max;
+      s+='<rect x="'+x+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" fill="#1e6fa8"/>'
+        +'<text x="'+(x+bw/2)+'" y="'+(base-h-6)+'" text-anchor="middle" font-family="Courier New" font-weight="bold" font-size="12.5" fill="#cc0000">'+Math.round(v).toLocaleString("en-US")+'</text>';
+    }else{
+      s+='<text x="'+(x+bw/2)+'" y="'+(base-6)+'" text-anchor="middle" font-size="16" fill="#999">×</text>';
+    }
+    s+='<text x="'+(x+bw/2)+'" y="'+(base+22)+'" text-anchor="middle" font-family="Verdana" font-size="13" fill="#111">'+MONTHS[i]+'</text>';
+  });
+  s+='<line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="#999"/></svg>';
+  return s;
+}
+
+function renderYear(data,year){
+  var airports=data.airports,trips=data.years[year].trips,legs=[];
+  trips.forEach(function(t){t.legs.forEach(function(l){legs.push(l)})});
+  var totalMiles=0,longest=null,used={},routeCount={};
+  legs.forEach(function(leg){
+    var m=miles(airports[leg.from],airports[leg.to]);
+    leg._miles=m;totalMiles+=m;
+    used[leg.from]=1;used[leg.to]=1;
+    if(!longest||m>longest._miles)longest=leg;
+    var key=[leg.from,leg.to].sort().join("-");
+    routeCount[key]=(routeCount[key]||0)+1;
+  });
+  var airportCount=Object.keys(used).length;
+  var html='<section class="totals" aria-label="'+year+' totals">'
+    +tile(legs.length,"Flights")
+    +tile("~"+Math.round(totalMiles/100)*100 .toLocaleString("en-US"),"Miles")
+    +tile(airportCount,"Airports")
+    +tile(longest.from+"→"+longest.to,"Longest",Math.round(longest._miles).toLocaleString("en-US")+" mi")
+    +'</section>'
+    +'<h2>Map</h2>'
+    +'<div class="map-frame"><div id="map" aria-label="Flight route map, '+year+'"></div></div>'
+    +'<p class="flight-label" id="flightLabel" aria-hidden="true"></p>'
+    +'<h2>Trips</h2>';
+  trips.forEach(function(trip){
+    var first=trip.legs[0],last=trip.legs[trip.legs.length-1];
+    var codes=[first.from];
+    trip.legs.forEach(function(l){if(codes[codes.length-1]!==l.from)codes.push(l.from);codes.push(l.to)});
+    html+='<div class="trip"><div class="trip-head">'+fmtShort(first.date)
+      +(first.date!==last.date?" – "+fmtShort(last.date):"")+" · "+codes.join(" → ")+'</div>';
+    trip.legs.forEach(function(leg){
+      html+='<div class="leg"><span class="leg-date">'+fmtShort(leg.date)+'</span>'
+        +'<span class="leg-route">'+leg.from+" → "+leg.to
+        +' <small>('+esc(airports[leg.from].name)+" → "+esc(airports[leg.to].name)+')</small></span>'
+        +'<span class="leg-flight">'+(leg.flight?esc(leg.flight):"—")+'</span></div>';
+    });
+    html+='</div>';
+  });
+  html+='<h2>Miles by Month</h2><div class="chart-panel">'+monthChart(legs,airports)+'</div>';
+  $("yearPanel").innerHTML=html;
+
+  if(map){stopAnim();map.remove();map=null;planeMarker=null;highlight=null}
+  if(typeof L==="undefined"){
+    $("map").innerHTML='<p style="padding:20px;text-align:center">Map unavailable.</p>';
+    $("flightLabel").style.display="none";
+    return;
+  }
+  map=L.map("map",{scrollWheelZoom:false,attributionControl:true});
+  map.attributionControl.setPrefix(false);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    maxZoom:18,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  var bounds=[];
+  Object.keys(used).forEach(function(code){
+    var a=airports[code];bounds.push([a.lat,a.lng]);
+  });
+  map.fitBounds(bounds,{padding:[26,26]});
+  layerGroup=L.layerGroup().addTo(map);
+  Object.keys(routeCount).forEach(function(key){
+    var parts=key.split("-"),a=airports[parts[0]],b=airports[parts[1]];
+    L.polyline(arcPoints(a,b,64),{
+      color:"#1e6fa8",weight:1.5+routeCount[key]*1.1,opacity:.55
+    }).addTo(layerGroup);
+  });
+  highlight=L.polyline([],{color:"#cc0000",weight:3.5,opacity:.9}).addTo(layerGroup);
+  Object.keys(used).forEach(function(code){
+    var a=airports[code];
+    L.circleMarker([a.lat,a.lng],{
+      radius:4,color:"#000080",weight:2,fillColor:"#fff",fillOpacity:1
+    }).addTo(layerGroup);
+    var pos=LABEL_POS[code]||[8,-4];
+    L.marker([a.lat,a.lng],{
+      interactive:false,
+      icon:L.divIcon({className:"",html:'<span class="airport-label">'+code+'</span>',
+        iconSize:null,iconAnchor:[-pos[0],-pos[1]]})
+    }).addTo(layerGroup);
+  });
+  var firstLeg=legs[0],fa=airports[firstLeg.from];
+  planeMarker=L.marker([fa.lat,fa.lng],{
+    interactive:false,zIndexOffset:1000,
+    icon:L.divIcon({className:"",html:'<div class="prop-plane">'+PROP_SVG+'</div>',
+      iconSize:[34,34],iconAnchor:[17,17]})
+  }).addTo(layerGroup);
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      anim.onScreen=entries[0].isIntersecting;
+    }).observe($("map"));
+  }
+  startAnim(legs,airports);
+}
+
+fetch("data.json").then(function(r){return r.json()}).then(function(data){
+  $("updated").textContent="Last flight "+fmtDate(data.updated);
+  var years=Object.keys(data.years).sort();
+  var params=new URLSearchParams(location.search);
+  var current=params.get("year");
+  if(years.indexOf(current)<0)current=years[years.length-1];
+  var legs=[];
+  data.years[current].trips.forEach(function(t){t.legs.forEach(function(l){legs.push(l)})});
+  var totalMiles=0;
+  legs.forEach(function(l){totalMiles+=miles(data.airports[l.from],data.airports[l.to])});
+  $("ticker").textContent="*** Flights "+current+" *** "+legs.length+" flights *** ~"
+    +(Math.round(totalMiles/100)*100).toLocaleString("en-US")+" miles *** ";
+  var setYearTab=renderYearLinks($("yearTabs"),{
+    years:years,current:current,links:false,
+    onSelect:function(y){
+      current=y;
+      var u=new URL(location.href);u.searchParams.set("year",current);
+      history.pushState(null,"",u);
+      renderYear(data,current);
+    }
+  });
+  window.addEventListener("popstate",function(){
+    var y=new URLSearchParams(location.search).get("year");
+    if(years.indexOf(y)>=0&&y!==current){current=y;setYearTab(current);renderYear(data,current)}
+  });
+  renderYear(data,current);
+}).catch(function(){
+  $("yearPanel").innerHTML='<p style="text-align:center">Data unavailable.</p>';
+});
+})();
+</script>
+<script src="/assets/games.js"></script>
+</body>
+</html>
