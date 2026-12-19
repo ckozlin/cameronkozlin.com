@@ -151,6 +151,16 @@ function buildTimeline(legs,airports){
     steps.push({kind:"pause",at:leg.to,start:t,dur:450});
     t+=450;
   });
+  /* Each pause/fade knows the next departure heading (wrapping to the
+     first leg) so the plane can turn to it the short way instead of
+     flipping 180 degrees in one frame at turnaround. */
+  steps.forEach(function(step,i){
+    if(step.kind==="fly")return;
+    for(var j=1;j<=steps.length;j++){
+      var nx=steps[(i+j)%steps.length];
+      if(nx.kind==="fly"){step.turnTo=nx.pts;break}
+    }
+  });
   return {steps:steps,total:t};
 }
 function planeEl(){
@@ -167,9 +177,22 @@ function setPlane(latlng,headingDeg,opacity){
   }
 }
 function headingAt(pts,f){
+  /* Tangent over a window of arc points, not one tiny segment:
+     segment-to-segment headings jitter at mobile zoom. */
   var i=Math.min(pts.length-2,Math.floor(f*(pts.length-1)));
-  var p1=map.latLngToContainerPoint(pts[i]),p2=map.latLngToContainerPoint(pts[i+1]);
+  var i1=Math.max(0,i-2),i2=Math.min(pts.length-1,i+3);
+  var p1=map.latLngToContainerPoint(pts[i1]),p2=map.latLngToContainerPoint(pts[i2]);
   return Math.atan2(p2.x-p1.x,-(p2.y-p1.y))*180/Math.PI;
+}
+/* Shortest signed turn from one heading to another, in (-180,180].
+   Rotation is accumulated continuously through this, so the plane
+   never takes the long way around (no 340-degree spins) and never
+   snaps across the +/-180 wrap. */
+function shortestTurn(fromDeg,toDeg){
+  var d=(toDeg-fromDeg)%360;
+  if(d>180)d-=360;
+  if(d<-180)d+=360;
+  return d;
 }
 function pointAt(pts,f){
   var x=f*(pts.length-1),i=Math.min(pts.length-2,Math.floor(x)),t=x-i;
@@ -188,8 +211,12 @@ function animFrame(ts){
   }
   if(step){
     var f=(t-step.start)/step.dur;
+    if(anim.stepStart!==step.start){anim.stepStart=step.start;anim.turnFrom=anim.rotation||0}
     if(step.kind==="fly"){
-      setPlane(pointAt(step.pts,f),headingAt(step.pts,f),1);
+      /* Accumulate rotation by the shortest turn toward the arc
+         tangent: continuous, wrap-safe, no full spins. */
+      anim.rotation=(anim.rotation||0)+shortestTurn(anim.rotation||0,headingAt(step.pts,f));
+      setPlane(pointAt(step.pts,f),anim.rotation,1);
       if(highlight)highlight.setLatLngs(step.pts);
       var leg=step.leg;
       var label=fmtShort(leg.date).toUpperCase()+" · "+leg.from+" → "+leg.to
@@ -197,15 +224,22 @@ function animFrame(ts){
       if($("flightLabel").textContent!==label)$("flightLabel").textContent=label;
     }else if(step.kind==="pause"){
       var a=anim.airports[step.at];
-      var el=planeEl();
-      setPlane([a.lat,a.lng],el?anim.lastHeading||0:0,1);
+      /* Turn on the ground toward the next departure heading, the
+         short way, eased over the pause. No instant 180 flip. */
+      var target=step.turnTo?headingAt(step.turnTo,0):anim.turnFrom;
+      var e=f*f*(3-2*f);
+      anim.rotation=anim.turnFrom+shortestTurn(anim.turnFrom,target)*e;
+      setPlane([a.lat,a.lng],anim.rotation,1);
     }else if(step.kind==="fade"){
       var from=anim.airports[step.from],to=anim.airports[step.to];
-      if(f<0.5)setPlane([from.lat,from.lng],anim.lastHeading||0,1-f*2);
-      else setPlane([to.lat,to.lng],anim.lastHeading||0,(f-0.5)*2);
+      if(f<0.5)setPlane([from.lat,from.lng],anim.rotation||0,1-f*2);
+      else{
+        /* Invisible at the midpoint: swing to the next heading. */
+        if(step.turnTo)anim.rotation=(anim.rotation||0)+shortestTurn(anim.rotation||0,headingAt(step.turnTo,0));
+        setPlane([to.lat,to.lng],anim.rotation||0,(f-0.5)*2);
+      }
       if(highlight)highlight.setLatLngs([]);
     }
-    if(step.kind==="fly")anim.lastHeading=headingAt(step.pts,f);
   }
   anim.raf=requestAnimationFrame(animFrame);
 }
@@ -213,7 +247,7 @@ function startAnim(legs,airports){
   stopAnim();
   anim.airports=airports;
   anim.timeline=buildTimeline(legs,airports);
-  anim.elapsed=0;anim.last=0;anim.lastHeading=0;
+  anim.elapsed=0;anim.last=0;anim.rotation=0;anim.turnFrom=0;anim.stepStart=-1;
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     if(planeMarker){map.removeLayer(planeMarker);planeMarker=null}
     if(highlight){map.removeLayer(highlight);highlight=null}
