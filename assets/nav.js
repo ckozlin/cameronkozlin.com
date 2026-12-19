@@ -11,7 +11,8 @@
     { key: "movies",    label: "MOVIES",            href: "/movies/",      color: "#006400", extra: false },
     { key: "crossword", label: "CROSSWORD<br>STATS", href: "/crossword/",  color: "#007070", extra: false },
     { key: "pinball",   label: "PINBALL",           href: "/pinball/",     color: "#8b0000", extra: true },
-    { key: "transit",   label: "TRANSIT",           href: "/transit/",     color: "#b8860b", extra: true }
+    { key: "transit",   label: "TRANSIT",           href: "/transit/",     color: "#b8860b", extra: true },
+    { key: "flights",   label: "FLIGHTS",           href: "/flights/",     color: "#1e6fa8", extra: true }
   ];
   var MORE_COLOR = "#666";
 
