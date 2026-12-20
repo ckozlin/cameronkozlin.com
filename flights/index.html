@@ -22,37 +22,80 @@
   .leaflet-control-attribution{font-size:10px}
   @media (max-width:640px){#map{height:300px}.airport-label{font-size:11px;padding:0 2px}}
   .airport-label{
-    font-family:"Courier New",monospace;font-weight:bold;font-size:12px;color:#000080;
+    display:inline-block;font-family:"Courier New",monospace;font-weight:bold;font-size:12px;color:#000080;
     background:rgba(255,255,240,.85);border:1px solid #000080;padding:0 3px;
-    white-space:nowrap;pointer-events:none;
+    white-space:nowrap;pointer-events:none;line-height:14px;
   }
   .flight-label{
     text-align:center;font-family:"Courier New",monospace;font-weight:bold;
     font-size:15px;color:#00ff66;background:#000;border:2px inset #888;
     padding:6px 8px;margin:10px 0 0;min-height:20px;letter-spacing:.06em;
   }
-  .prop-plane{width:28px;height:28px;pointer-events:none;transition:opacity .35s}
-  .prop-plane svg{display:block;width:28px;height:28px;overflow:visible}
-  @media (max-width:640px){.prop-plane,.prop-plane svg{width:24px;height:24px}}
-  .prop-blur{transform-origin:17px 3px;animation:prop-spin .12s linear infinite}
-  @keyframes prop-spin{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
-  @media (prefers-reduced-motion:reduce){.prop-blur{animation:none}}
-  .trip{padding:10px 0;border-bottom:1px dotted #999}
-  .trip:last-child{border-bottom:0}
-  .trip-head{font-family:Verdana,sans-serif;font-size:13px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:#000080}
-  .leg{display:grid;grid-template-columns:86px 1fr auto;gap:4px 10px;align-items:baseline;padding:3px 0}
-  .leg-date{font-family:"Courier New",monospace;font-weight:bold;font-size:14.5px;color:#cc0000;white-space:nowrap}
-  .leg-route{font-size:17px;font-weight:bold;color:#000080;min-width:0}
-  .leg-flight{font-family:"Courier New",monospace;font-weight:bold;font-size:14.5px;white-space:nowrap}
+  /* Current-position marker: non-directional light-purple dot
+     (#b388ff, distinct from the spectrum active arc it rides on) with a
+     pulsing halo in the same purple. 13px core at every width:
+     visible on a phone without covering the airport labels.
+     No rotation anywhere. */
+  .route-dot{position:relative;width:36px;height:36px;pointer-events:none}
+  .route-dot .dot-core{
+    position:absolute;left:50%;top:50%;width:13px;height:13px;box-sizing:content-box;
+    margin:-8.5px 0 0 -8.5px;border-radius:50%;
+    background:#b388ff;border:2px solid #fff;
+    box-shadow:0 1px 4px rgba(0,0,0,.45);
+  }
+  .route-dot .dot-halo{
+    position:absolute;left:50%;top:50%;width:32px;height:32px;box-sizing:content-box;
+    margin:-18px 0 0 -18px;border-radius:50%;
+    border:2px solid rgba(179,136,255,.65);
+    background:rgba(179,136,255,.14);
+    animation:dot-pulse 1.6s ease-out infinite;
+  }
+  @keyframes dot-pulse{
+    0%{transform:scale(.42);opacity:.85}
+    70%{opacity:.25}
+    100%{transform:scale(1);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){.route-dot .dot-halo{animation:none;opacity:.35}}
+  /* Distance spectrum legend: pure labels, no annotation copy. */
+  .spectrum{display:flex;align-items:center;gap:8px;margin:8px 0 0;
+    font-family:"Courier New",monospace;font-weight:bold;font-size:11.5px;color:#000080}
+  .spectrum-bar{flex:1;height:10px;border:1px solid #000080;
+    background:linear-gradient(90deg,hsl(270,90%,45%),hsl(210,90%,45%),hsl(150,90%,38%),hsl(90,90%,40%),hsl(55,95%,45%),hsl(30,95%,45%),hsl(0,90%,45%))}
+  /* Retro tickets: one ticket per trip, printed-ticket
+     monospace details, thin barcode strip along the bottom. */
+  .trip{margin:0 0 14px;background:#fffbe8;border:2px solid #000080;
+    box-shadow:3px 3px 0 #999}
+  .trip-main{min-width:0;padding:0 0 8px}
+  .trip .barcode{display:block;margin:9px 12px 2px;background:#fff;
+    border:1px solid #ddd;padding:2px 6px}
+  .trip .barcode svg{display:block;width:100%;height:14px}
+  .trip-head{font-family:"Courier New",monospace;font-size:13px;font-weight:bold;
+    letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#000080;
+    padding:5px 12px;overflow-wrap:anywhere}
+  .leg{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 10px;
+    align-items:center;padding:8px 12px 2px}
+  .leg+.leg{border-top:1px dotted #b9a86a;margin-top:6px;padding-top:8px}
+  .leg-date{font-family:"Courier New",monospace;font-weight:bold;font-size:14px;color:#cc0000;white-space:nowrap}
+  .leg-route{font-family:Verdana,sans-serif;font-size:22px;font-weight:bold;color:#000080;
+    letter-spacing:.06em;white-space:nowrap;min-width:0}
+  .leg-route .plane{color:#cc0000;font-size:16px;letter-spacing:0}
+  .leg-cities{grid-column:2;font-family:Verdana,sans-serif;font-size:11.5px;color:#555;
+    text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
+  .leg-flight{font-family:"Courier New",monospace;font-weight:bold;font-size:14.5px;white-space:nowrap;
+    border:1px solid #000080;padding:1px 6px;background:#e8f4ff}
   .chart-panel{background:#fff;border:2px inset #ddd;padding:14px 10px 8px}
   .chart-panel svg{display:block;width:100%;height:auto}
   footer{text-align:center;margin-top:26px;font-size:14.5px}
   footer p{margin:6px 0}
   .best{font-family:Verdana,sans-serif;font-size:12.5px;color:#444}
   @media (max-width:640px){
-    .leg{grid-template-columns:74px 1fr auto}
-    .leg-route{font-size:15.5px}
-    .leg-date,.leg-flight{font-size:13px}
+    .trip .barcode{margin:8px 9px 2px}
+    .leg{grid-template-columns:64px minmax(0,1fr) auto;gap:2px 7px;padding:7px 9px 2px}
+    .leg-route{font-size:18px}
+    .leg-route .plane{font-size:13px}
+    .leg-date,.leg-flight{font-size:12.5px}
+    .leg-flight{padding:1px 4px}
+    .trip-head{font-size:12px;padding:5px 9px}
     .flight-label{font-size:13.5px}
   }
 </style>
@@ -92,7 +135,6 @@
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var LABEL_POS={DEN:[-38,-7],MSY:[-16,14],TPA:[9,4],IAH:[-40,6],BZE:[-8,9],ORD:[9,-15],BCN:[-38,-17],FCO:[-16,9],ATL:[9,-7]};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmtDate(iso){var p=iso.split("-");return MONTHS[+p[1]-1]+" "+(+p[2])+", "+p[0]}
 function fmtShort(iso){var p=iso.split("-");return MONTHS[+p[1]-1]+" "+(+p[2])}
@@ -104,141 +146,144 @@ function miles(a,b){
   return 3958.8*2*Math.asin(Math.sqrt(h));
 }
 /* Great-circle points via slerp between unit vectors. */
-function arcPoints(a,b,n){
-  function vec(p){var la=rad(p.lat),lo=rad(p.lng);
-    return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]}
-  var u=vec(a),v=vec(b);
+function unitVec(p){var la=rad(p.lat),lo=rad(p.lng);
+  return [Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]}
+function slerpSetup(a,b){
+  var u=unitVec(a),v=unitVec(b);
   var dot=Math.min(1,Math.max(-1,u[0]*v[0]+u[1]*v[1]+u[2]*v[2]));
-  var om=Math.acos(dot),so=Math.sin(om),pts=[];
-  for(var i=0;i<=n;i++){
-    var t=i/n,f1=Math.sin((1-t)*om)/so,f2=Math.sin(t*om)/so;
-    var x=f1*u[0]+f2*v[0],y=f1*u[1]+f2*v[1],z=f1*u[2]+f2*v[2];
-    pts.push([Math.atan2(z,Math.sqrt(x*x+y*y))*180/Math.PI,Math.atan2(y,x)*180/Math.PI]);
-  }
+  var om=Math.acos(dot);
+  return {u:u,v:v,om:om,so:Math.sin(om)};
+}
+function slerpAt(s,t){
+  var f1=Math.sin((1-t)*s.om)/s.so,f2=Math.sin(t*s.om)/s.so;
+  var x=f1*s.u[0]+f2*s.v[0],y=f1*s.u[1]+f2*s.v[1],z=f1*s.u[2]+f2*s.v[2];
+  return [Math.atan2(z,Math.sqrt(x*x+y*y))*180/Math.PI,Math.atan2(y,x)*180/Math.PI];
+}
+function arcPoints(a,b,n){
+  var s=slerpSetup(a,b),pts=[];
+  for(var i=0;i<=n;i++)pts.push(slerpAt(s,i/n));
   return pts;
 }
-var PROP_SVG='<svg viewBox="0 0 34 34" aria-hidden="true">'
-  +'<ellipse class="prop-blur" cx="17" cy="3" rx="9" ry="1.8" fill="rgba(40,40,40,.45)"/>'
-  +'<circle cx="17" cy="4" r="2" fill="#333"/>'
-  +'<path d="M17 3 L19.5 12 L19 27 L17 30 L15 27 L14.5 12 Z" fill="#c0392b" stroke="#5b1408" stroke-width="1"/>'
-  +'<path d="M15.5 13 L3 19 L3 22 L15.5 19 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
-  +'<path d="M18.5 13 L31 19 L31 22 L18.5 19 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
-  +'<path d="M15.8 26 L9 31 L9 33 L16 30 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
-  +'<path d="M18.2 26 L25 31 L25 33 L18 30 Z" fill="#e8e3d0" stroke="#5b1408" stroke-width="1"/>'
-  +'<ellipse cx="17" cy="13" rx="1.8" ry="3.4" fill="#7fb2e5" stroke="#5b1408" stroke-width=".7"/>'
-  +'</svg>';
 
-var map=null,layerGroup=null,planeMarker=null,highlight=null;
-var anim={raf:0,last:0,elapsed:0,legs:[],airports:{},visible:true,onScreen:true,running:false};
+var DATA=null;
+var map=null,layerGroup=null,dotMarker=null,highlight=null;
+var labelMarkers=[],mapObserver=null,currentLegs=[];
+var anim={raf:0,last:0,elapsed:0,steps:[],total:0,airports:{},
+          onScreen:true,running:false,shownStep:null};
 
 function stopAnim(){
   anim.running=false;
   if(anim.raf)cancelAnimationFrame(anim.raf);
   anim.raf=0;
 }
-function legDuration(m){return Math.min(3400,Math.max(950,700+m*0.55))}
+function legDuration(m){return Math.min(5100,Math.max(1400,1050+m*0.83))}
+/* Live arc color by leg distance, visible-light spectrum:
+   300mi violet (270deg hue) through blue/green/yellow/orange to
+   3000mi+ red (0deg), linear between. DEN-TPA ~1505mi lands
+   green (~150deg); FCO-ORD 4811mi clamps to red. */
+function spectrumColor(m){
+  var f=Math.min(1,Math.max(0,(m-300)/2700));
+  return "hsl("+Math.round(270*(1-f))+",90%,42%)";
+}
+/* Timeline: travel each leg, sit 650ms at the arrival airport.
+   A next leg starting at a different airport (a discontinuity,
+   e.g. BCN/FCO-style) gets a fade out / fade in instead. */
 function buildTimeline(legs,airports){
+  var infos=legs.map(function(leg){
+    var a=airports[leg.from],b=airports[leg.to],pts=arcPoints(a,b,64);
+    return {leg:leg,pts:pts,slerp:slerpSetup(a,b),m:miles(a,b)};
+  });
   var t=0,steps=[];
-  legs.forEach(function(leg,i){
-    var a=airports[leg.from],b=airports[leg.to],m=miles(a,b);
+  infos.forEach(function(info,i){
+    var leg=info.leg;
     if(i>0&&legs[i-1].to!==leg.from){
-      steps.push({kind:"fade",from:legs[i-1].to,to:leg.from,start:t,dur:800});
-      t+=800;
+      steps.push({kind:"fade",from:legs[i-1].to,to:leg.from,start:t,dur:1000});
+      t+=1000;
     }
-    var dur=legDuration(m);
-    steps.push({kind:"fly",leg:leg,pts:arcPoints(a,b,64),start:t,dur:dur});
+    var dur=legDuration(info.m);
+    steps.push({kind:"fly",leg:leg,pts:info.pts,slerp:info.slerp,miles:info.m,start:t,dur:dur});
     t+=dur;
-    steps.push({kind:"pause",at:leg.to,start:t,dur:450});
-    t+=450;
+    steps.push({kind:"pause",at:leg.to,start:t,dur:650});
+    t+=650;
   });
-  /* Each pause/fade knows the next departure heading (wrapping to the
-     first leg) so the plane can turn to it the short way instead of
-     flipping 180 degrees in one frame at turnaround. */
-  steps.forEach(function(step,i){
-    if(step.kind==="fly")return;
-    for(var j=1;j<=steps.length;j++){
-      var nx=steps[(i+j)%steps.length];
-      if(nx.kind==="fly"){step.turnTo=nx.pts;break}
-    }
-  });
+  var first=infos[0],last=infos[infos.length-1];
+  if(last.leg.to!==first.leg.from){
+    steps.push({kind:"fade",from:last.leg.to,to:first.leg.from,start:t,dur:1000});
+    t+=1000;
+  }
   return {steps:steps,total:t};
 }
-function planeEl(){
-  return planeMarker&&planeMarker.getElement()
-    ?planeMarker.getElement().querySelector(".prop-plane"):null;
+function dotEl(){
+  return dotMarker&&dotMarker.getElement()
+    ?dotMarker.getElement().querySelector(".route-dot"):null;
 }
-function setPlane(latlng,headingDeg,opacity){
-  if(!planeMarker)return;
-  planeMarker.setLatLng(latlng);
-  var el=planeEl();
-  if(el){
-    el.style.transform="rotate("+headingDeg+"deg)";
-    el.style.opacity=opacity;
+function setDot(latlng,opacity){
+  if(!dotMarker)return;
+  var el=dotEl();
+  if(el)el.style.opacity=opacity;
+  /* During a zoom animation Leaflet is transforming the marker
+     itself; leave its position alone until the zoom settles. */
+  if(map&&map._animatingZoom)return;
+  dotMarker.setLatLng(latlng);
+  /* Subpixel placement. Leaflet rounds marker positions to whole
+     container pixels (latLngToLayerPoint rounds the projected
+     point), so at the fitted zoom — where a leg like DEN-TPA is
+     only ~35px on a phone and the dot moves ~0.25px per frame —
+     the dot sat still for several frames, then hopped 1px: the
+     zoomed-out shake. Zoomed in, per-frame movement exceeds 1px
+     and the rounding is invisible. Re-place the marker element at
+     the unrounded projected point via translate3d so it glides. */
+  var icon=dotMarker.getElement();
+  if(map&&icon&&window.L&&L.DomUtil&&L.DomUtil.setPosition){
+    L.DomUtil.setPosition(icon,map.project(latlng).subtract(map.getPixelOrigin()));
   }
-}
-function headingAt(pts,f){
-  /* Tangent over a window of arc points, not one tiny segment:
-     segment-to-segment headings jitter at mobile zoom. */
-  var i=Math.min(pts.length-2,Math.floor(f*(pts.length-1)));
-  var i1=Math.max(0,i-2),i2=Math.min(pts.length-1,i+3);
-  var p1=map.latLngToContainerPoint(pts[i1]),p2=map.latLngToContainerPoint(pts[i2]);
-  return Math.atan2(p2.x-p1.x,-(p2.y-p1.y))*180/Math.PI;
-}
-/* Shortest signed turn from one heading to another, in (-180,180].
-   Rotation is accumulated continuously through this, so the plane
-   never takes the long way around (no 340-degree spins) and never
-   snaps across the +/-180 wrap. */
-function shortestTurn(fromDeg,toDeg){
-  var d=(toDeg-fromDeg)%360;
-  if(d>180)d-=360;
-  if(d<-180)d+=360;
-  return d;
-}
-function pointAt(pts,f){
-  var x=f*(pts.length-1),i=Math.min(pts.length-2,Math.floor(x)),t=x-i;
-  return [pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];
 }
 function animFrame(ts){
   if(!anim.running)return;
-  if(anim.last&&anim.visible&&anim.onScreen&&!document.hidden){
-    anim.elapsed+=ts-anim.last;
+  var dt=0;
+  if(anim.last&&anim.onScreen&&!document.hidden){
+    dt=Math.min(ts-anim.last,100);
+    anim.elapsed+=dt;
   }
   anim.last=ts;
-  var tl=anim.timeline,t=anim.elapsed%tl.total,step=null;
-  for(var i=0;i<tl.steps.length;i++){
-    var s=tl.steps[i];
+  var t=anim.elapsed%anim.total,step=null;
+  for(var i=0;i<anim.steps.length;i++){
+    var s=anim.steps[i];
     if(t>=s.start&&t<s.start+s.dur){step=s;break}
   }
   if(step){
     var f=(t-step.start)/step.dur;
-    if(anim.stepStart!==step.start){anim.stepStart=step.start;anim.turnFrom=anim.rotation||0}
+    /* Highlight arc and label change once per step, not per frame:
+       re-setting the 65-point polyline every frame re-renders its
+       SVG path and can drop frames, which also reads as shake. */
+    if(step!==anim.shownStep){
+      anim.shownStep=step;
+      if(step.kind==="fly"){
+        if(highlight){
+          highlight.setLatLngs(step.pts);
+          highlight.setStyle({color:spectrumColor(step.miles)});
+        }
+        var leg=step.leg;
+        $("flightLabel").textContent=fmtShort(leg.date).toUpperCase()
+          +" · "+leg.from+" → "+leg.to+(leg.flight?" · "+leg.flight:"");
+      }else if(step.kind==="fade"){
+        if(highlight)highlight.setLatLngs([]);
+      }
+    }
     if(step.kind==="fly"){
-      /* Accumulate rotation by the shortest turn toward the arc
-         tangent: continuous, wrap-safe, no full spins. */
-      anim.rotation=(anim.rotation||0)+shortestTurn(anim.rotation||0,headingAt(step.pts,f));
-      setPlane(pointAt(step.pts,f),anim.rotation,1);
-      if(highlight)highlight.setLatLngs(step.pts);
-      var leg=step.leg;
-      var label=fmtShort(leg.date).toUpperCase()+" · "+leg.from+" → "+leg.to
-        +(leg.flight?" · "+leg.flight:"");
-      if($("flightLabel").textContent!==label)$("flightLabel").textContent=label;
+      /* Continuous slerp at the exact elapsed fraction — no
+         hopping between precomputed arc points. */
+      setDot(slerpAt(step.slerp,f),1);
     }else if(step.kind==="pause"){
       var a=anim.airports[step.at];
-      /* Turn on the ground toward the next departure heading, the
-         short way, eased over the pause. No instant 180 flip. */
-      var target=step.turnTo?headingAt(step.turnTo,0):anim.turnFrom;
-      var e=f*f*(3-2*f);
-      anim.rotation=anim.turnFrom+shortestTurn(anim.turnFrom,target)*e;
-      setPlane([a.lat,a.lng],anim.rotation,1);
+      setDot([a.lat,a.lng],1);
     }else if(step.kind==="fade"){
       var from=anim.airports[step.from],to=anim.airports[step.to];
-      if(f<0.5)setPlane([from.lat,from.lng],anim.rotation||0,1-f*2);
-      else{
-        /* Invisible at the midpoint: swing to the next heading. */
-        if(step.turnTo)anim.rotation=(anim.rotation||0)+shortestTurn(anim.rotation||0,headingAt(step.turnTo,0));
-        setPlane([to.lat,to.lng],anim.rotation||0,(f-0.5)*2);
+      if(f<0.5){
+        setDot([from.lat,from.lng],1-f*2);
+      }else{
+        setDot([to.lat,to.lng],(f-0.5)*2);
       }
-      if(highlight)highlight.setLatLngs([]);
     }
   }
   anim.raf=requestAnimationFrame(animFrame);
@@ -246,10 +291,11 @@ function animFrame(ts){
 function startAnim(legs,airports){
   stopAnim();
   anim.airports=airports;
-  anim.timeline=buildTimeline(legs,airports);
-  anim.elapsed=0;anim.last=0;anim.rotation=0;anim.turnFrom=0;anim.stepStart=-1;
+  var tl=buildTimeline(legs,airports);
+  anim.steps=tl.steps;anim.total=tl.total;
+  anim.elapsed=0;anim.last=0;anim.shownStep=null;
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-    if(planeMarker){map.removeLayer(planeMarker);planeMarker=null}
+    if(dotMarker){map.removeLayer(dotMarker);dotMarker=null}
     if(highlight){map.removeLayer(highlight);highlight=null}
     $("flightLabel").style.display="none";
     return;
@@ -259,33 +305,135 @@ function startAnim(legs,airports){
   anim.raf=requestAnimationFrame(animFrame);
 }
 
-function monthChart(legs,airports){
+/* Airport code labels: pick an offset per airport that avoids the
+   other labels, the other airport dots, and the map edges, most
+   crowded airports first. Re-run on resize. */
+var LABEL_W=34,LABEL_H=16;
+var LABEL_OFFSETS=[[7,-8],[-41,-8],[-17,-24],[-17,9],[7,7],[-41,7],
+                   [7,-24],[-41,-24],[10,-17],[-44,-17]];
+function labelIcon(code,dx,dy){
+  return L.divIcon({className:"",
+    html:'<span class="airport-label">'+code+'</span>',
+    iconSize:[LABEL_W,LABEL_H],iconAnchor:[-dx,-dy]});
+}
+function placeLabels(){
+  if(!map||!labelMarkers.length)return;
+  var size=map.getSize();
+  if(size.x<60||size.y<60)return;
+  var items=labelMarkers.map(function(o){
+    return {code:o.code,marker:o.marker,
+            pt:map.latLngToContainerPoint([o.lat,o.lng])};
+  });
+  items.forEach(function(it){
+    it.near=Infinity;
+    items.forEach(function(o){
+      if(o===it)return;
+      var d=Math.hypot(o.pt.x-it.pt.x,o.pt.y-it.pt.y);
+      if(d<it.near)it.near=d;
+    });
+  });
+  items.sort(function(a,b){return a.near-b.near});
+  var placed=[];
+  items.forEach(function(it){
+    var best=null,bestScore=Infinity;
+    LABEL_OFFSETS.forEach(function(off,idx){
+      var r={x:it.pt.x+off[0],y:it.pt.y+off[1],w:LABEL_W,h:LABEL_H};
+      var score=idx*2;
+      placed.forEach(function(p){
+        var ox=Math.min(r.x+r.w,p.x+p.w)-Math.max(r.x,p.x);
+        var oy=Math.min(r.y+r.h,p.y+p.h)-Math.max(r.y,p.y);
+        if(ox>0&&oy>0)score+=ox*oy*4;
+      });
+      items.forEach(function(o){
+        if(o===it)return;
+        if(o.pt.x>r.x-3&&o.pt.x<r.x+r.w+3&&o.pt.y>r.y-3&&o.pt.y<r.y+r.h+3)
+          score+=400;
+      });
+      if(r.x<2)score+=(2-r.x)*6;
+      if(r.y<2)score+=(2-r.y)*6;
+      if(r.x+r.w>size.x-2)score+=(r.x+r.w-size.x+2)*6;
+      if(r.y+r.h>size.y-2)score+=(r.y+r.h-size.y+2)*6;
+      if(score<bestScore){bestScore=score;best={off:off,rect:r}}
+    });
+    placed.push(best.rect);
+    it.marker.setIcon(labelIcon(it.code,best.off[0],best.off[1]));
+  });
+}
+function dotIcon(){
+  return L.divIcon({className:"",
+    html:'<div class="route-dot"><span class="dot-halo"></span><span class="dot-core"></span></div>',
+    iconSize:[36,36],iconAnchor:[18,18]});
+}
+
+function monthChart(legs,airports,width){
   var vals=[],m;
   for(m=0;m<12;m++)vals.push(0);
   legs.forEach(function(leg){
     vals[+leg.date.split("-")[1]-1]+=miles(airports[leg.from],airports[leg.to]);
   });
   var max=Math.max.apply(null,vals);
-  var W=720,H=240,base=200,top=24,bw=40,gap=(W-12*bw)/13;
+  var W=Math.max(300,Math.min(720,width||720));
+  var H=240,base=200,top=24,bw=W<480?18:40,gap=(W-12*bw)/13;
+  var valSize=W<480?10.5:12.5,moSize=W<480?11:13;
   var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Miles by month">';
   vals.forEach(function(v,i){
     var x=gap+i*(bw+gap);
     if(v>0){
       var h=(base-top)*v/max;
       s+='<rect x="'+x+'" y="'+(base-h)+'" width="'+bw+'" height="'+h+'" fill="#1e6fa8"/>'
-        +'<text x="'+(x+bw/2)+'" y="'+(base-h-6)+'" text-anchor="middle" font-family="Courier New" font-weight="bold" font-size="12.5" fill="#cc0000">'+Math.round(v).toLocaleString("en-US")+'</text>';
+        +'<text x="'+(x+bw/2)+'" y="'+(base-h-6)+'" text-anchor="middle" font-family="Courier New" font-weight="bold" font-size="'+valSize+'" fill="#cc0000">'+Math.round(v).toLocaleString("en-US")+'</text>';
     }else{
       s+='<text x="'+(x+bw/2)+'" y="'+(base-6)+'" text-anchor="middle" font-size="16" fill="#999">×</text>';
     }
-    s+='<text x="'+(x+bw/2)+'" y="'+(base+22)+'" text-anchor="middle" font-family="Verdana" font-size="13" fill="#111">'+MONTHS[i]+'</text>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(base+22)+'" text-anchor="middle" font-family="Verdana" font-size="'+moSize+'" fill="#111">'+MONTHS[i]+'</text>';
   });
   s+='<line x1="0" y1="'+base+'" x2="'+W+'" y2="'+base+'" stroke="#999"/></svg>';
   return s;
+}
+/* Code 39 barcode: each character is 9 elements (bar, space,
+   bar, ... bar), exactly 3 of them wide. Pattern strings mark
+   wide elements with 1. Encodes the trip's first flight number
+   and date, e.g. "F9 2746 2026-02-27", between * start/stop. */
+var CODE39={
+"0":"000110100","1":"100100001","2":"001100001","3":"101100000",
+"4":"000110001","5":"100110000","6":"001110000","7":"000100101",
+"8":"100100100","9":"001100100","A":"100001001","B":"001001001",
+"C":"101001000","D":"000011001","E":"100011000","F":"001011000",
+"G":"000001101","H":"100001100","I":"001001100","J":"000011100",
+"K":"100000011","L":"001000011","M":"101000010","N":"000010011",
+"O":"100010010","P":"001010010","Q":"000000111","R":"100000110",
+"S":"001000110","T":"000010110","U":"110000001","V":"011000001",
+"W":"111000000","X":"010010001","Y":"110010000","Z":"011010000",
+"-":"010000101",".":"110000100"," ":"011000100","$":"010101000",
+"/":"010100010","+":"010001010","%":"000101010","*":"010010100"};
+function code39Svg(text){
+  var clean=String(text).toUpperCase().split("").filter(function(c){
+    return CODE39[c]&&c!=="*";
+  }).join("");
+  var full="*"+clean+"*",x=6,rects="";
+  full.split("").forEach(function(c,ci){
+    if(ci>0)x+=1; /* inter-character gap, one narrow space */
+    CODE39[c].split("").forEach(function(w,ei){
+      var width=w==="1"?2:1;
+      if(ei%2===0)rects+='<rect x="'+x+'" y="0" width="'+width+'" height="14"/>';
+      x+=width;
+    });
+  });
+  x+=6; /* quiet zone */
+  return '<svg viewBox="0 0 '+x+' 14" preserveAspectRatio="none" '
+    +'role="img" aria-label="Barcode: '+esc(clean)+'"><title>'+esc(clean)
+    +'</title><g fill="#111">'+rects+'</g></svg>';
+}
+function fillChart(){
+  var panel=$("chartPanel");
+  if(!panel||!DATA)return;
+  panel.innerHTML=monthChart(currentLegs,DATA.airports,panel.clientWidth-20);
 }
 
 function renderYear(data,year){
   var airports=data.airports,trips=data.years[year].trips,legs=[];
   trips.forEach(function(t){t.legs.forEach(function(l){legs.push(l)})});
+  currentLegs=legs;
   var totalMiles=0,longest=null,used={},routeCount={};
   legs.forEach(function(leg){
     var m=miles(airports[leg.from],airports[leg.to]);
@@ -296,40 +444,49 @@ function renderYear(data,year){
     routeCount[key]=(routeCount[key]||0)+1;
   });
   var airportCount=Object.keys(used).length;
+  $("ticker").textContent="*** Flights "+year+" *** "+legs.length+" flights *** ~"
+    +(Math.round(totalMiles/100)*100).toLocaleString("en-US")+" miles *** ";
   var html='<section class="totals" aria-label="'+year+' totals">'
     +tile(legs.length,"Flights")
-    +tile("~"+Math.round(totalMiles/100)*100 .toLocaleString("en-US"),"Miles")
+    +tile("~"+(Math.round(totalMiles/100)*100).toLocaleString("en-US"),"Miles")
     +tile(airportCount,"Airports")
     +tile(longest.from+"→"+longest.to,"Longest",Math.round(longest._miles).toLocaleString("en-US")+" mi")
     +'</section>'
     +'<h2>Map</h2>'
     +'<div class="map-frame"><div id="map" aria-label="Flight route map, '+year+'"></div></div>'
     +'<p class="flight-label" id="flightLabel" aria-hidden="true"></p>'
+    +'<div class="spectrum" aria-hidden="true"><span>300 MI</span><span class="spectrum-bar"></span><span>3000+ MI</span></div>'
     +'<h2>Trips</h2>';
   trips.forEach(function(trip){
     var first=trip.legs[0],last=trip.legs[trip.legs.length-1];
     var codes=[first.from];
     trip.legs.forEach(function(l){if(codes[codes.length-1]!==l.from)codes.push(l.from);codes.push(l.to)});
-    html+='<div class="trip"><div class="trip-head">'+fmtShort(first.date)
+    html+='<div class="trip"><div class="trip-main"><div class="trip-head">'+fmtShort(first.date)
       +(first.date!==last.date?" – "+fmtShort(last.date):"")+" · "+codes.join(" → ")+'</div>';
     trip.legs.forEach(function(leg){
       html+='<div class="leg"><span class="leg-date">'+fmtShort(leg.date)+'</span>'
-        +'<span class="leg-route">'+leg.from+" → "+leg.to
-        +' <small>('+esc(airports[leg.from].name)+" → "+esc(airports[leg.to].name)+')</small></span>'
-        +'<span class="leg-flight">'+(leg.flight?esc(leg.flight):"—")+'</span></div>';
+        +'<span class="leg-route">'+leg.from+' <span class="plane">✈</span> '+leg.to+'</span>'
+        +'<span class="leg-flight">'+(leg.flight?esc(leg.flight):"—")+'</span>'
+        +'<span class="leg-cities">'+esc(airports[leg.from].name)+" → "+esc(airports[leg.to].name)+'</span></div>';
     });
-    html+='</div>';
+    html+='<span class="barcode">'
+      +code39Svg((first.flight||first.from+" "+first.to)+" "+first.date)
+      +'</span></div></div>';
   });
-  html+='<h2>Miles by Month</h2><div class="chart-panel">'+monthChart(legs,airports)+'</div>';
+  html+='<h2>Miles by Month</h2><div class="chart-panel" id="chartPanel"></div>';
   $("yearPanel").innerHTML=html;
+  fillChart();
 
-  if(map){stopAnim();map.remove();map=null;planeMarker=null;highlight=null}
+  if(mapObserver){mapObserver.disconnect();mapObserver=null}
+  if(map){stopAnim();map.remove();map=null;dotMarker=null;highlight=null}
+  labelMarkers=[];
   if(typeof L==="undefined"){
     $("map").innerHTML='<p style="padding:20px;text-align:center">Map unavailable.</p>';
     $("flightLabel").style.display="none";
     return;
   }
-  map=L.map("map",{scrollWheelZoom:false,attributionControl:true,zoomSnap:0,zoomDelta:.25,maxBoundsViscosity:1});
+  map=L.map("map",{scrollWheelZoom:false,attributionControl:true,zoomControl:false});
+  L.control.zoom({position:"bottomright"}).addTo(map);
   map.attributionControl.setPrefix(false);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
     maxZoom:18,
@@ -339,10 +496,7 @@ function renderYear(data,year){
   Object.keys(used).forEach(function(code){
     var a=airports[code];bounds.push([a.lat,a.lng]);
   });
-  var viewBounds=L.latLngBounds(bounds);
-  map.setMaxBounds(viewBounds.pad(.18));
-  map.fitBounds(viewBounds,{padding:[42,24]});
-  map.options.minZoom=map.getZoom();
+  map.fitBounds(bounds,{padding:[24,24]});
   layerGroup=L.layerGroup().addTo(map);
   Object.keys(routeCount).forEach(function(key){
     var parts=key.split("-"),a=airports[parts[0]],b=airports[parts[1]];
@@ -350,46 +504,48 @@ function renderYear(data,year){
       color:"#1e6fa8",weight:1.5+routeCount[key]*1.1,opacity:.55
     }).addTo(layerGroup);
   });
-  highlight=L.polyline([],{color:"#cc0000",weight:3.5,opacity:.9}).addTo(layerGroup);
+  highlight=L.polyline([],{color:spectrumColor(300),weight:3.5,opacity:.9}).addTo(layerGroup);
   Object.keys(used).forEach(function(code){
     var a=airports[code];
     L.circleMarker([a.lat,a.lng],{
       radius:4,color:"#000080",weight:2,fillColor:"#fff",fillOpacity:1
     }).addTo(layerGroup);
-    var pos=LABEL_POS[code]||[8,-4];
-    L.marker([a.lat,a.lng],{
-      interactive:false,
-      icon:L.divIcon({className:"",html:'<span class="airport-label">'+code+'</span>',
-        iconSize:null,iconAnchor:[-pos[0],-pos[1]]})
+    var marker=L.marker([a.lat,a.lng],{
+      interactive:false,icon:labelIcon(code,7,-8)
     }).addTo(layerGroup);
+    labelMarkers.push({code:code,lat:a.lat,lng:a.lng,marker:marker});
   });
+  placeLabels();
+  map.on("resize",placeLabels);
   var firstLeg=legs[0],fa=airports[firstLeg.from];
-  planeMarker=L.marker([fa.lat,fa.lng],{
-    interactive:false,zIndexOffset:1000,
-    icon:L.divIcon({className:"",html:'<div class="prop-plane">'+PROP_SVG+'</div>',
-      iconSize:window.innerWidth<=640?[24,24]:[28,28],
-      iconAnchor:window.innerWidth<=640?[12,12]:[14,14]})
+  dotMarker=L.marker([fa.lat,fa.lng],{
+    interactive:false,zIndexOffset:1000,icon:dotIcon()
   }).addTo(layerGroup);
   if("IntersectionObserver" in window){
-    new IntersectionObserver(function(entries){
+    anim.onScreen=true;
+    mapObserver=new IntersectionObserver(function(entries){
       anim.onScreen=entries[0].isIntersecting;
-    }).observe($("map"));
+    });
+    mapObserver.observe($("map"));
   }
   startAnim(legs,airports);
 }
 
+var resizeTimer=0;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    fillChart();
+    placeLabels();
+  },150);
+});
 fetch("data.json").then(function(r){return r.json()}).then(function(data){
+  DATA=data;
   $("updated").textContent="Last flight "+fmtDate(data.updated);
   var years=Object.keys(data.years).sort();
   var params=new URLSearchParams(location.search);
   var current=params.get("year");
   if(years.indexOf(current)<0)current=years[years.length-1];
-  var legs=[];
-  data.years[current].trips.forEach(function(t){t.legs.forEach(function(l){legs.push(l)})});
-  var totalMiles=0;
-  legs.forEach(function(l){totalMiles+=miles(data.airports[l.from],data.airports[l.to])});
-  $("ticker").textContent="*** Flights "+current+" *** "+legs.length+" flights *** ~"
-    +(Math.round(totalMiles/100)*100).toLocaleString("en-US")+" miles *** ";
   var setYearTab=renderYearLinks($("yearTabs"),{
     years:years,current:current,links:false,
     onSelect:function(y){
@@ -404,7 +560,8 @@ fetch("data.json").then(function(r){return r.json()}).then(function(data){
     if(years.indexOf(y)>=0&&y!==current){current=y;setYearTab(current);renderYear(data,current)}
   });
   renderYear(data,current);
-}).catch(function(){
+}).catch(function(err){
+  if(window.console)console.error(err);
   $("yearPanel").innerHTML='<p style="text-align:center">Data unavailable.</p>';
 });
 })();
