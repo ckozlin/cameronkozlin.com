@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-20",
  "overview": {
-  "streak": 215,
-  "streakThrough": "2026-12-16",
-  "totalSolves": 1068,
-  "avgLast90": 18.7,
-  "totalHours": 472.9
+  "streak": 219,
+  "streakThrough": "2026-12-20",
+  "totalSolves": 1072,
+  "avgLast90": 19.2,
+  "totalHours": 475.1
  },
  "years": {
   "2022": {
@@ -251,20 +251,20 @@
    ]
   },
   "2026": {
-   "solves": 341,
-   "attempted": 341,
+   "solves": 345,
+   "attempted": 345,
    "completionPct": 100.0,
-   "avg": 20.7,
-   "median": 16.3,
-   "hours": 117.8,
+   "avg": 20.9,
+   "median": 16.4,
+   "hours": 119.9,
    "weekdayAvg": {
     "Mo": 7.0,
     "Tu": 9.1,
     "We": 13.4,
-    "Th": 19.9,
-    "Fr": 25.3,
+    "Th": 19.8,
+    "Fr": 25.2,
     "Sa": 31.7,
-    "Su": 39.2
+    "Su": 39.6
    },
    "monthlyAvg": {
     "1": 22.1,
@@ -278,7 +278,7 @@
     "9": 18.0,
     "10": 19.5,
     "11": 18.5,
-    "12": 17.5
+    "12": 20.3
    },
    "fastest": {
     "date": "2026-09-15",
@@ -309,6 +309,11 @@
    ],
    "constructorsSlowest": [
     {
+     "name": "Daniel Grinberg",
+     "solves": 3,
+     "pct": 130
+    },
+    {
      "name": "Barbara Lin",
      "solves": 3,
      "pct": 125
@@ -317,11 +322,6 @@
      "name": "Katie Hoody",
      "solves": 5,
      "pct": 123
-    },
-    {
-     "name": "John Kugelman",
-     "solves": 4,
-     "pct": 122
     }
    ]
   }
