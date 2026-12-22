@@ -1,5 +1,14 @@
 [
  {
+  "title": "Dune: Part Three",
+  "year": "2026",
+  "rating": "5.0",
+  "watched": "2026-12-21",
+  "rewatch": "No",
+  "link": "https://letterboxd.com/ckozlin/film/dune-part-three/",
+  "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/5/7/4/6/1/1057461-dune-part-three-0-600-0-900-crop.jpg?v=f577c5b9e7"
+ },
+ {
   "title": "Ray Gunn",
   "year": "2026",
   "rating": "3.5",
@@ -79,14 +88,5 @@
   "rewatch": "No",
   "link": "https://letterboxd.com/ckozlin/film/casino/",
   "poster": "https://a.ltrbxd.com/resized/sm/upload/6p/om/dp/mc/casino-original-0-600-0-900-crop.jpg?v=4bb9a2596f"
- },
- {
-  "title": "Home on the Range",
-  "year": "2004",
-  "rating": null,
-  "watched": "2026-11-09",
-  "rewatch": "No",
-  "link": "https://letterboxd.com/ckozlin/film/home-on-the-range/",
-  "poster": "https://a.ltrbxd.com/resized/film-poster/4/3/6/6/7/43667-home-on-the-range-0-600-0-900-crop.jpg?v=bdec183fc4"
  }
 ]
