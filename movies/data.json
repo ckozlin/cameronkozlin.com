@@ -1,5 +1,14 @@
 [
  {
+  "title": "One Night Only",
+  "year": "2026",
+  "rating": null,
+  "watched": "2026-12-22",
+  "rewatch": "Yes",
+  "link": "https://letterboxd.com/ckozlin/film/one-night-only-2026/1/",
+  "poster": "https://a.ltrbxd.com/resized/film-poster/1/3/1/1/6/7/7/1311677-one-night-only-2026-0-600-0-900-crop.jpg?v=9e18b23e11"
+ },
+ {
   "title": "Dune: Part Three",
   "year": "2026",
   "rating": "5.0",
@@ -79,14 +88,5 @@
   "rewatch": "No",
   "link": "https://letterboxd.com/ckozlin/film/kundun/",
   "poster": "https://a.ltrbxd.com/resized/sm/upload/gl/8r/gx/jb/tQOMq9k0jEm4bUXR5CPJSju7Vky-0-600-0-900-crop.jpg?v=62042552a4"
- },
- {
-  "title": "Casino",
-  "year": "1995",
-  "rating": "4.0",
-  "watched": "2026-11-14",
-  "rewatch": "No",
-  "link": "https://letterboxd.com/ckozlin/film/casino/",
-  "poster": "https://a.ltrbxd.com/resized/sm/upload/6p/om/dp/mc/casino-original-0-600-0-900-crop.jpg?v=4bb9a2596f"
  }
 ]
