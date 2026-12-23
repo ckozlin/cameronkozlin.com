@@ -4,16 +4,17 @@ Static 90s-web portfolio at [cameronkozlin.com](https://cameronkozlin.com). No b
 
 ## Pages
 
-- `index.html` — homepage. Fun badges (Bev Rankings, Podcast Stats, Movies, Crossword Stats, plus Pinball, Transit, and Flights under a MORE badge) lead at the top; the resume nav (Experience/Education/Skills/Updates) sits below them.
+- `index.html` — homepage. Fun badges (Bev Rankings, Podcast Stats, Movies, Crossword Stats, plus Pinball, Transit, Flights, and Flip 7 under a MORE badge) lead at the top; the resume nav (Experience/Education/Skills/Updates) sits below them.
 - `podcasts/index.html` — Podcast Recap (Overcast data, `?year=` links, reads `podcasts/data.json`; years appear automatically as data lands)
 - `bevrankings/index.html` — Bev Rankings mirror (fetches live data from Cameron's Supabase profile, `data.json` fallback; edit the mirror export source, not this file, or regeneration wipes changes)
 - `movies/index.html` — Movies (Letterboxd diary, reads `movies/data.json`)
 - `transit/index.html` — Denver Transit live map (RTD rail lines + live train positions, polling a Cloudflare Worker proxy every 20s (aged-breeze-573c.camkozz37.workers.dev, source in ~/workspace/transit-mockup/worker.js; RTD feed has no CORS, hence the proxy); geometry in `transit/network.json`, direction/stop lookups in `transit/trips.json`, regenerate both with `transit/update_transit.py` when RTD changes schedules). In the badge navs (under MORE).
 - `pinball/index.html` — Playable Space Cadet-style pinball (3 pop bumpers, slingshots, small corner ramps, standup targets, rollover lanes, plunger, 3 balls, extra ball at 10,000). In the badge navs (under MORE).
 - `flights/index.html` — Flights (per-year flight map, 2023-2026, with animated purple dot, spectrum-colored live arc by leg distance, and retro-ticket itinerary with Code 39 barcodes encoding flight+date; reads `flights/data.json` keyed by year; add a flight by appending a leg `{date, from, to, flight}` to a trip under its year in `flights/data.json`, add a year by adding a new year key with trips, and add any new airport code with name/lat/lng to the `airports` map; year links, tiles, arcs, and charts derive from the data). In the badge navs (under MORE, sky blue).
+- `flip7/index.html` — Daily Flip 7 (one locked hand per day vs three seeded sci-fi bots, date-seeded 94-card deck with no Freeze in the first 8 cards, tap-to-target action cards, best-possible score from a full game-tree search shown after playing, shareable result card image with hidden card values; stats/streak in localStorage, practice hands unlimited). In the badge navs (under MORE, teal).
 - `crossword/index.html` — Crossword Stats (NYT crossword solve history from XW Stats, reads `crossword/data.json`; Overview tiles + per-year panels with `?year=` links). In the badge navs (visible row, teal).
 
-Fun-page nav: every fun page carries the same badge row as the homepage (HOME, Bev Rankings, Podcast Stats, Movies, Crossword Stats, MORE; Pinball, Transit, and Flights under MORE, current page pressed, nav starts collapsed on every page). The badge list lives in one place — `assets/nav.js` renders it into each page's `data-fun-nav` placeholder. Adding a fun page = one line in the `BADGES` config in `assets/nav.js` (visible row or `extra: true` for under MORE) plus the page file with its placeholder.
+Fun-page nav: every fun page carries the same badge row as the homepage (HOME, Bev Rankings, Podcast Stats, Movies, Crossword Stats, MORE; Pinball, Transit, Flights, and Flip 7 under MORE, current page pressed, nav starts collapsed on every page). The badge list lives in one place — `assets/nav.js` renders it into each page's `data-fun-nav` placeholder. Adding a fun page = one line in the `BADGES` config in `assets/nav.js` (visible row or `extra: true` for under MORE) plus the page file with its placeholder.
 
 ## Assets
 
