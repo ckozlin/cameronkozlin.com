@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Daily Flip 7 — Cameron Kozlin</title>
+<link rel="stylesheet" href="/assets/fun.css">
+<style>
+  body.fun-page{font-family:"Times New Roman",Times,serif;color:#14213d}
+  .fun-page .page{max-width:640px}
+  .fun-page .inner{padding:14px 16px 18px}
+  header{text-align:center}
+  h1{margin:4px 0 2px;font-size:34px}
+  #dateLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555}
+  main{padding:10px 2px 6px;text-align:center}
+  #opponents{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .player{border:2px inset #ccc;background:#fffef5;padding:6px 7px;margin:6px 0;text-align:left;min-width:0}
+  .player:not(.me) .hand{min-height:46px;gap:3px}
+  .player:not(.me) .card{width:29px;height:41px;border-width:1.5px;border-radius:4px;box-shadow:1px 1px 0 rgba(0,0,0,.25)}
+  .player:not(.me) .card .big{font-size:15px}
+  .player:not(.me) .card .small{display:none}
+  .player:not(.me) .card .corner,.player:not(.me) .card .corner2{display:none}
+  .player:not(.me) .pname{font-size:12px}
+  .player:not(.me) .pscore{font-size:15px}
+  .controls{position:sticky;bottom:8px;background:#fffff0;padding:8px 4px;border:2px outset #ccc;z-index:5}
+  .targetBtn{font-family:Verdana,Geneva,sans-serif;font-size:15px;font-weight:bold;color:#fff;
+    background:#14665c;border:3px outset #2a9d8f;padding:10px 14px;min-height:48px;cursor:pointer}
+  .targetBtn:active{border-style:inset}
+  .player.me{border:3px outset #0e7c86;background:#f4fbfb}
+  .player.done{opacity:.75}
+  .phead{display:flex;justify-content:space-between;align-items:baseline;font-family:Verdana,Geneva,sans-serif}
+  .pname{font-weight:bold;font-size:15px}
+  .pscore{font-weight:bold;font-size:18px}
+  .pstate{font-size:12px;color:#666}
+  .hand{display:flex;flex-wrap:wrap;gap:6px;min-height:78px;align-items:center;padding:6px 0 2px}
+  .card{width:52px;height:74px;border-radius:7px;border:2px solid #14213d;color:#fff;position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:Verdana,Geneva,sans-serif;font-weight:bold;box-shadow:2px 2px 0 rgba(0,0,0,.3);
+    animation:flipin .35s ease;text-shadow:1px 1px 0 rgba(0,0,0,.45);overflow:hidden}
+  .card::before{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,255,255,.75);border-radius:5px;pointer-events:none}
+  .card .corner{position:absolute;top:4px;left:6px;font-size:11px;line-height:1}
+  .card .corner2{position:absolute;bottom:4px;right:6px;font-size:11px;line-height:1;transform:rotate(180deg)}
+  .card .big{font-size:27px;line-height:1}
+  .card .small{font-size:8.5px;letter-spacing:.06em;margin-top:3px;text-align:center;padding:0 3px}
+  .card.mod{background:linear-gradient(160deg,#f6c453,#d98e04)}
+  .card.act{background:linear-gradient(160deg,#2a9d8f,#14665c)}
+  .card.chance{background:linear-gradient(160deg,#e76f9b,#b23a6d)}
+  .card.freeze{background:linear-gradient(160deg,#74c0fc,#1864ab)}
+  .card.bust{background:linear-gradient(160deg,#8b0000,#4d0000)!important}
+  .card.saved{opacity:.4}
+  @keyframes flipin{from{transform:rotateY(90deg) scale(.9)}to{transform:none}}
+  #statusLine{min-height:26px;font-size:17px;margin:8px 0}
+  .btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .bigbtn{font-family:"Times New Roman",Times,serif;font-size:22px;font-weight:bold;
+    color:#fff8e6;border:3px outset #999;padding:12px 30px;min-height:56px;cursor:pointer}
+  .bigbtn:active{border-style:inset}
+  .bigbtn:disabled{opacity:.45;cursor:default}
+  #flipBtn{background:#0e7c86;border-color:#7fd4d9}
+  #stayBtn{background:#8b0000;border-color:#d98a8a}
+  #shareBtn{background:#000080;border-color:#8a8ad9;font-size:19px;padding:10px 22px;min-height:50px}
+  #practiceBtn{background:#555;border-color:#bbb;font-size:17px;padding:10px 18px;min-height:50px}
+  #statsLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555;margin-top:14px}
+  .rules{font-size:15px;text-align:left;max-width:480px;margin:16px auto 0;line-height:1.45}
+
+  /* --- Felt table --- */
+  #felt{background:radial-gradient(ellipse at 50% 42%,#2e8b57 0%,#1e6b41 55%,#144d2e 100%);
+    border:10px solid #6b4226;border-radius:46% / 34px;outline:3px solid #4a2c17;
+    box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.35);
+    padding:14px 10px 16px;margin:6px 0 10px}
+  #felt .player{background:transparent;border:none;box-shadow:none;margin:0;padding:4px}
+  #felt .player.me{background:transparent}
+  #felt .pname{color:#fff;text-shadow:1px 1px 2px rgba(0,0,0,.6)}
+  #felt .pscore{color:#ffd43b;text-shadow:1px 1px 2px rgba(0,0,0,.6)}
+  #felt .pstate{color:#cdeac0}
+  #felt .phead{justify-content:center;gap:8px}
+  #felt .hand{justify-content:center}
+  #felt .player.me .hand{min-height:92px}
+  #felt .player.me .card{margin-left:-14px;transform:rotate(var(--tilt,0deg))}
+  #felt .player.me .card:first-child{margin-left:0}
+  #felt .player:not(.me) .card{margin-left:-9px}
+  #felt .player:not(.me) .card:first-child{margin-left:0}
+  #deckPile{width:44px;height:62px;margin:8px auto 2px;border-radius:6px;position:relative;
+    background:repeating-linear-gradient(45deg,#8b0000 0 6px,#a52a2a 6px 12px);
+    border:2px solid #fff;box-shadow:3px 3px 0 rgba(0,0,0,.4),5px 5px 0 rgba(0,0,0,.25)}
+  #deckPile span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;
+    font-family:Verdana,Geneva,sans-serif;font-weight:bold;font-size:13px;text-shadow:1px 1px 2px #000}
+  #statusLine{color:#14213d}
+  .controls{border-radius:12px}
+  @media (max-width:480px){
+    #felt{border-width:7px;padding:10px 4px 12px}
+    #felt .player.me .card{width:56px;height:80px;margin-left:-16px}
+    #felt .player.me .card .big{font-size:24px}
+  }
+
+  /* --- Clean white cards, color trim --- */
+  .card{animation:none;background:#fff!important;color:#14213d;text-shadow:none;border-radius:4px;
+    border:2px solid var(--trim,#14213d);animation:none}
+  .card.fresh{animation:flipin .38s ease}
+  .card::before{border:1.5px solid var(--trim,#14213d);border-radius:2px;opacity:.55}
+  .card .big{color:var(--trim,#14213d)}
+  .card .corner,.card .corner2{color:var(--trim,#14213d)}
+  .card .small{color:#555}
+  .card.mod{--trim:#d98e04}
+  .card.act{--trim:#14665c}
+  .card.chance{--trim:#b23a6d}
+  .card.freeze{--trim:#1864ab}
+  .card.bust{background:#fff!important;--trim:#8b0000;color:#8b0000}
+  .card.bust .big,.card.bust .corner,.card.bust .corner2{color:#8b0000}
+  #deckPile{border-radius:4px}
+  .card.fresh{animation:flipin .38s ease}
+
+  [hidden]{display:none!important}
+  .controls{background:transparent;border:none;box-shadow:none}
+  .controls .btnrow{gap:18px}
+  #flipBtn,#stayBtn{border:none;border-radius:999px;padding:14px 44px;font-family:Verdana,Geneva,sans-serif;
+    font-size:19px;letter-spacing:.04em;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+  #flipBtn{background:#0e7c86}
+  #stayBtn{background:#b23a3a}
+  #flipBtn:active,#stayBtn:active{transform:translateY(2px);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+  #endRow{margin-top:18px;flex-direction:column;align-items:center;gap:8px}
+  #shareBtn{border:none;border-radius:999px;background:#000080;font-family:Verdana,Geneva,sans-serif;font-size:16px;padding:12px 30px}
+  #practiceBtn{background:none;border:none;color:#666;font-family:Verdana,Geneva,sans-serif;
+    font-size:13px;text-decoration:underline;padding:6px;min-height:0;cursor:pointer}
+
+  .player.targetable{cursor:pointer;border-radius:10px;outline:3px solid #ffd43b;outline-offset:2px;
+    animation:targetpulse 1s ease-in-out infinite}
+  @keyframes targetpulse{0%,100%{outline-color:#ffd43b}50%{outline-color:rgba(255,212,59,.35)}}
+
+  .controls .btnrow{flex-wrap:nowrap}
+  #flipBtn,#stayBtn{flex:1 1 0;max-width:190px;padding:14px 10px}
+
+  #opponents .card .big{font-size:17px;letter-spacing:-.02em}
+  #opponents .card.mod .big{font-size:15px}
+
+  .card.act .big{font-size:21px;letter-spacing:.02em}
+  #opponents .card.act .big{font-size:11px;letter-spacing:0}
+
+  .card.act .big{line-height:1.15;text-align:center;width:100%}
+  #opponents .card.act .big{font-size:10px}
+
+  #imageBtn{border:none;border-radius:999px;background:#0e7c86;color:#fff;
+    font-family:Verdana,Geneva,sans-serif;font-size:16px;padding:12px 30px;cursor:pointer}
+
+  #opponents .card.act .big{font-size:9px;letter-spacing:-.04em;transform:scaleX(.92)}
+
+  #shareImg{display:block;width:100%;max-width:460px;margin:14px auto 4px;border-radius:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #shareImg[hidden]{display:none}
+</style>
+</head>
+<body class="fun-page">
+<div class="page"><div class="window">
+  <div class="titlebar">
+    <span>Daily Flip 7 — Cameron Kozlin</span>
+    <span class="dots"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
+  </div>
+
+  <div class="inner">
+    <div class="marquee" aria-hidden="true"><span>★ one hand a day ★ same deck for everyone ★ duplicate number busts ★ seven unique numbers pays +15 ★</span></div>
+  <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="flip7"></nav>
+<script src="/assets/nav.js"></script>
+
+  <header>
+    <h1>Daily Flip 7</h1>
+    <div id="dateLine"></div>
+  </header>
+  <hr class="rainbow">
+
+  <main>
+    <div id="felt"><div id="opponents"></div><div id="deckPile"></div><div id="table"></div></div>
+    <div id="statusLine"></div>
+    <div class="controls"><div class="btnrow" id="controlsRow">
+      <button type="button" class="bigbtn" id="flipBtn">Flip</button>
+      <button type="button" class="bigbtn" id="stayBtn" disabled>Stay</button>
+    </div></div>
+    <img id="shareImg" alt="Daily Flip 7 result card" hidden>
+    <div class="btnrow" id="endRow" hidden>
+      <button type="button" class="bigbtn" id="shareBtn">Share result</button>
+      <button type="button" class="bigbtn" id="practiceBtn">Practice hand</button>
+    </div>
+    <div id="statsLine"></div>
+    <div class="rules" style="text-align:center"><a href="https://flip7score.com/how-to-play" target="_blank" rel="noopener">Flip 7 rules</a></div>
+  </main>
+  </div>
+</div></div>
+<script src="/assets/games.js"></script>
+<script>
+(function(){
+  "use strict";
+  // Deck: 79 numbers (0x1, then NxN for 1..12), 6 modifiers, 3 each Freeze,
+  // Flip Three, Second Chance. 94 cards, shared by all four players.
+  function buildDeck(){
+    var d = [{t:"num", v:0}];
+    for (var n=1;n<=12;n++) for (var i=0;i<n;i++) d.push({t:"num", v:n});
+    [2,4,6,8,10].forEach(function(v){ d.push({t:"mod", v:v}); });
+    d.push({t:"x2"});
+    for (var a=0;a<3;a++){ d.push({t:"freeze"}); d.push({t:"flip3"}); d.push({t:"chance"}); }
+    return d;
+  }
+  function hashSeed(str){
+    var h = 2166136261;
+    for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function mulberry32(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function shuffled(deck, rand){
+    for (var i=deck.length-1;i>0;i--){
+      var j = Math.floor(rand()*(i+1));
+      var tmp = deck[i]; deck[i]=deck[j]; deck[j]=tmp;
+    }
+    return deck;
+  }
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  var key = todayKey();
+  document.getElementById("dateLine").textContent =
+    new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+
+  // One color per number, low numbers cool, high numbers hot.
+  var NUM_COLORS = ["#6c757d","#4dabf7","#3bc9db","#38d9a9","#69db7c","#a9e34b","#ffd43b",
+                    "#ffa94d","#ff922b","#ff6b6b","#f06595","#cc5de8","#845ef7"];
+  var tableEl = document.getElementById("table");
+  var statusLine = document.getElementById("statusLine");
+  var flipBtn = document.getElementById("flipBtn");
+  var stayBtn = document.getElementById("stayBtn");
+  var endRow = document.getElementById("endRow");
+    var statsLine = document.getElementById("statsLine");
+
+  var game = null;
+  var lastDraw = null;
+  function makePlayer(name, isMe, stayAt){
+    return { name:name, isMe:!!isMe, stayAt:stayAt||0, cards:[], log:[], nums:{},
+             numCount:0, chances:0, forced:0, done:false, busted:false, flip7:false, final:null };
+  }
+
+  // No Freeze in the first 8 cards: swap any early Freeze with a later card.
+  function noEarlyFreeze(deck){
+    for (var i=0;i<Math.min(8,deck.length);i++){
+      if (deck[i].t !== "freeze") continue;
+      for (var j=8;j<deck.length;j++){
+        if (deck[j].t !== "freeze") { var tmp=deck[i]; deck[i]=deck[j]; deck[j]=tmp; break; }
+      }
+    }
+    return deck;
+  }
+
+  var BOT_NAMES = ["HAL","Artoo","Bender","Data","C-3PO","WALL-E","Rosie","Astro",
+    "TARS","K-9","Marvin","Johnny 5","Sonny","Gerty","Bishop","Ash","Roy",
+    "Dolores","Maeve","Clippy","Jarvis","Friday","Ultron","Vision","Baymax",
+    "BB-8","K2SO","Chappie","Ava","Samantha","Joi","Bebop"];
+  function pickBotNames(practice){
+    var pool = BOT_NAMES.slice();
+    var rng = practice ? Math.random : mulberry32(hashSeed("flip7-names-"+key));
+    var names = [];
+    for (var i=0;i<3;i++){
+      var j = Math.floor(rng()*pool.length);
+      names.push(pool.splice(j,1)[0]);
+    }
+    return names;
+  }
+  function newGame(practice){
+    var deck = noEarlyFreeze(practice ? shuffled(buildDeck(), Math.random) : shuffled(buildDeck(), mulberry32(hashSeed("flip7-"+key))));
+    game = { deck:deck, idx:0, over:false, practice:!!practice,
+             players:[ makePlayer("You", true) ] };
+    var botNames = pickBotNames(practice);
+    [24,30,20].forEach(function(stayAt, i){
+      game.players.push(makePlayer(botNames[i], false, stayAt));
+    });
+    renderTable();
+    statusLine.textContent = practice ? "Practice hand, random deck. Your flip." : "Your flip.";
+    endRow.hidden = true; document.getElementById("shareImg").hidden = true;
+    flipBtn.disabled = false; stayBtn.disabled = true; flipBtn.textContent = "Flip";
+  }
+  function me(){ return game.players[0]; }
+  function score(p){
+    var sum=0, mods=0, x2=false;
+    p.cards.forEach(function(c){
+      if (c.t==="num") sum+=c.v;
+      else if (c.t==="mod") mods+=c.v;
+      else if (c.t==="x2") x2=true;
+    });
+    return (x2?sum*2:sum)+mods;
+  }
+  function cardLabel(c){
+    if (c.t==="num") return {big:String(c.v), small:"", cls:"", bg:NUM_COLORS[c.v]};
+    if (c.t==="mod") return {big:"+"+c.v, small:"", cls:"mod"};
+    if (c.t==="x2") return {big:"x2", small:"DOUBLE", cls:"mod"};
+    if (c.t==="flip3") return {big:"FLIP<br>3", corner:"F3", small:"", cls:"act"};
+    if (c.t==="freeze") return {big:"❄", small:"FREEZE", cls:"freeze"};
+    return {big:"♥", small:"2ND CHANCE", cls:"chance"};
+  }
+  function renderTable(){
+    var dc = document.getElementById("deckCount");
+    if (dc) dc.textContent = game.deck.length - game.idx;
+    tableEl.innerHTML = "";
+    document.getElementById("opponents").innerHTML = "";
+    game.players.forEach(function(p, pIdx){
+      var box = document.createElement("div");
+      box.className = "player" + (p.isMe?" me":"") + (p.done?" done":"") +
+        (game.targeting && !p.done ? " targetable" : "");
+      box.dataset.playerIndex = pIdx;
+      var stateTxt = p.busted ? "busted" : p.flip7 ? "FLIP 7" :
+                     p.frozen ? "frozen" : p.done ? "stayed" : p.forced>0 ? "forced x"+p.forced : "";
+      var shown = p.final !== null ? p.final : score(p);
+      box.innerHTML = '<div class="phead"><span class="pname">'+p.name+
+        ' <span class="pstate">'+stateTxt+'</span></span>'+
+        '<span class="pscore">'+shown+'</span></div><div class="hand"></div>';
+      var hand = box.querySelector(".hand");
+      p.log.forEach(function(entry, entryIdx){
+        var lab = cardLabel(entry.card);
+        var el = document.createElement("div");
+        var isFresh = lastDraw && lastDraw.player === p && lastDraw.index === entryIdx;
+        el.className = "card " + lab.cls + (entry.bust?" bust":"") + (entry.saved?" saved":"") + (isFresh?" fresh":"");
+        if (lab.bg) el.style.setProperty("--trim", lab.bg);
+        el.style.setProperty("--tilt", ((hand.children.length % 5) - 2) * 2 + "deg");
+        var corner = lab.corner || lab.big;
+        el.innerHTML = '<span class="corner">'+corner+'</span><div class="big">'+lab.big+
+          '</div><div class="small">'+lab.small+'</div><span class="corner2">'+corner+'</span>';
+        hand.appendChild(el);
+      });
+      (p.isMe ? tableEl : document.getElementById("opponents")).appendChild(box);
+    });
+    lastDraw = null;
+  }
+  // Draw one card for a player. Returns "bust", "flip7", or "ok".
+  function draw(p){
+    var c = game.deck[game.idx++];
+    if (p.forced > 0) p.forced--;
+    if (c.t === "num" && p.nums[c.v]) {
+      if (p.chances > 0) {
+        p.chances--;
+        p.log.push({card:c, saved:true}); game.lastEntry = p.log[p.log.length-1]; lastDraw={player:p,index:p.log.length-1};
+        return "saved";
+      }
+      p.log.push({card:c, bust:true}); game.lastEntry = p.log[p.log.length-1]; lastDraw={player:p,index:p.log.length-1};
+      p.done = true; p.busted = true; p.final = 0;
+      return "bust";
+    }
+    p.cards.push(c);
+    p.log.push({card:c}); game.lastEntry = p.log[p.log.length-1]; lastDraw={player:p,index:p.log.length-1};
+    if (c.t === "num") {
+      p.nums[c.v] = true; p.numCount++;
+      if (p.numCount === 7) { p.flip7 = true; return "flip7"; }
+    } else if (c.t === "chance") p.chances++;
+    else if (c.t === "flip3" || c.t === "freeze") return c.t;
+    return "ok";
+  }
+  function botShouldStay(p){
+    if (p.forced > 0) return false;
+    if (p.numCount >= 6) return true;
+    return score(p) >= p.stayAt;
+  }
+
+  // Best score reachable from this shuffle: search every flip/stay and
+  // target choice, with bots playing their fixed strategy.
+  function optimalScore(deck){
+    var memo = {};
+    function clone(s){ return {idx:s.idx, over:s.over, players:s.players.map(function(p){
+      var q={}; for (var k in p) q[k]=p[k]; return q; })}; }
+    function sc(p){ return (p.x2 ? p.sum*2 : p.sum) + p.mods; }
+    function fin(s){ var p=s.players[0]; return p.final !== null ? p.final : sc(p) + (p.flip7?15:0); }
+    function finish(s){ s.over=true; s.players.forEach(function(p){
+      if (p.final === null) p.final = sc(p) + (p.flip7?15:0); p.done=true; }); return fin(s); }
+    function botTarget(s, actor){
+      var live=[]; s.players.forEach(function(p,i){ if (i!==actor && !p.done) live.push(i); });
+      if (!live.length) return actor;
+      live.sort(function(a,b){ return sc(s.players[b])-sc(s.players[a]); });
+      return live[0];
+    }
+    function solve(s, phase){
+      if (s.over) return fin(s);
+      var key = s.idx+"|"+JSON.stringify(phase)+"|"+s.players.map(function(p){
+        return [p.mask,p.sum,p.mods,p.x2?1:0,p.chances,p.done?1:0,p.final,p.numCount].join(",");
+      }).join(";");
+      if (key in memo) return memo[key];
+      var out, p, s2;
+      if (phase.k === "human"){
+        p = s.players[0];
+        if (p.done) out = solve(s, {k:"bots", i:1, loop:true});
+        else {
+          var best = -1;
+          if (p.cards > 0){ s2=clone(s); s2.players[0].done=true;
+            s2.players[0].final=sc(s2.players[0]);
+            best=Math.max(best, solve(s2,{k:"bots",i:1,loop:true})); }
+          best = Math.max(best, drawFor(clone(s), 0, {k:"bots",i:1}));
+          out = best;
+        }
+      } else if (phase.k === "bots"){
+        if (phase.i > 3){
+          if (s.players.every(function(x){ return x.done; })) out = finish(clone(s));
+          else if (phase.loop) out = solve(s, {k:"bots",i:1,loop:true});
+          else out = solve(s, {k:"human"});
+        } else {
+          p = s.players[phase.i];
+          if (p.done) out = solve(s, {k:"bots",i:phase.i+1,loop:phase.loop});
+          else if (p.numCount >= 6 || sc(p) >= p.stayAt){
+            s2=clone(s); s2.players[phase.i].done=true; s2.players[phase.i].final=sc(p);
+            out = solve(s2, {k:"bots",i:phase.i+1,loop:phase.loop});
+          } else out = drawFor(clone(s), phase.i, {k:"bots",i:phase.i+1,loop:phase.loop});
+        }
+      } else { // forced
+        p = s.players[phase.p];
+        if (p.done || phase.left <= 0) out = solve(s, phase.next);
+        else out = drawFor(clone(s), phase.p,
+          {k:"forced", p:phase.p, left:phase.left-1, next:phase.next});
+      }
+      memo[key] = out;
+      return out;
+    }
+    function drawFor(s, pi, next){
+      var p = s.players[pi], c = deck[s.idx++];
+      p.cards++;
+      if (c.t === "num" && (p.mask >> c.v & 1)){
+        if (p.chances > 0){ p.chances--; return solve(s, next); }
+        p.done = true; p.final = 0; return solve(s, next);
+      }
+      if (c.t === "num"){
+        p.mask |= 1 << c.v; p.sum += c.v; p.numCount++;
+        if (p.numCount === 7){ p.flip7 = true; return finish(s); }
+        return solve(s, next);
+      }
+      if (c.t === "mod"){ p.mods += c.v; return solve(s, next); }
+      if (c.t === "x2"){ p.x2 = true; return solve(s, next); }
+      if (c.t === "chance"){ p.chances++; return solve(s, next); }
+      if (pi === 0){
+        var best = -1;
+        s.players.forEach(function(t, ti){
+          if (!t.done) best = Math.max(best, resolveAction(clone(s), c.t, ti, next));
+        });
+        return best;
+      }
+      return resolveAction(s, c.t, botTarget(s, pi), next);
+    }
+    function resolveAction(s, type, ti, next){
+      var t = s.players[ti];
+      if (type === "freeze"){ t.done=true; t.final=sc(t); return solve(s, next); }
+      return solve(s, {k:"forced", p:ti, left:3, next:next});
+    }
+    var init = {idx:0, over:false, players:[0,24,30,20].map(function(st){
+      return {mask:0,sum:0,mods:0,x2:false,chances:0,done:false,final:null,
+              numCount:0,cards:0,stayAt:st,flip7:false}; })};
+    return solve(init, {k:"human"});
+  }
+  function finishGame(){
+    game.over = true;
+    game.players.forEach(function(p, pIdx){
+      if (p.final === null) p.final = score(p) + (p.flip7 ? 15 : 0);
+      p.done = true;
+    });
+    renderTable();
+    var ranked = game.players.slice().sort(function(a,b){ return b.final-a.final; });
+    var place = ranked.indexOf(me()) + 1;
+    var suffix = ["st","nd","rd","th"][place-1];
+    statusLine.textContent = me().busted
+      ? "Bust. You finished " + place + suffix + " of 4."
+      : "Final score " + me().final + ". You finished " + place + suffix + " of 4.";
+    var bestPossible = optimalScore(game.deck);
+    statusLine.textContent += " Best possible: " + bestPossible +
+      (bestPossible > 0 ? " (" + Math.round(me().final / bestPossible * 100) + "% of best)." : ".");
+    flipBtn.disabled = true; stayBtn.disabled = true;
+    if (!game.practice) saveResult(place);
+    showShare(place);
+    endRow.hidden = false;
+  }
+  function endIfFlip7(result){
+    if (result === "flip7") { finishGame(); return true; }
+    return false;
+  }
+
+  function applyAction(type, target){
+    if (type === "freeze") { target.done = true; target.frozen = true; target.final = score(target); }
+    else if (type === "flip3") { target.forced += 3; }
+    renderTable();
+  }
+  // Bots aim action cards at the current leader among live players (not themselves).
+  function botTarget(actor){
+    var live = game.players.filter(function(x){ return x !== actor && !x.done; });
+    if (!live.length) return actor;
+    live.sort(function(a,b){ return score(b)-score(a); });
+    return live[0];
+  }
+  function askTarget(type, onPick){
+    statusLine.textContent = type === "freeze" ? "Freeze who? Tap a player." : "Flip Three on who? Tap a player.";
+    game.targeting = type;
+    flipBtn.disabled = true; stayBtn.disabled = true;
+    renderTable();
+    tableEl.parentElement.querySelectorAll(".player.targetable").forEach(function(box){
+      box.addEventListener("click", function(){
+        var t = game.players[Number(box.dataset.playerIndex)];
+        game.targeting = null;
+        statusLine.textContent = (type === "freeze" ? "Froze " : "Flip Three on ") + t.name + ".";
+        onPick(t);
+      });
+    });
+  }
+
+  // Flip Three resolves immediately, before anyone else acts.
+  function resolveAction(type, actor, target, done){
+    if (type === "freeze") { applyAction(type, target); setTimeout(done, 500); return; }
+    target.forced += 3;
+    renderTable();
+    setTimeout(function(){ forcedLoop(target, done); }, 500);
+  }
+  function forcedLoop(p, done){
+    if (game.over) return;
+    if (p.done || p.forced <= 0) { done(); return; }
+    var r = draw(p);
+    renderTable();
+    if (endIfFlip7(r)) return;
+    if (r === "freeze" || r === "flip3") {
+      var cont = function(){ setTimeout(function(){ forcedLoop(p, done); }, 500); };
+      if (p.isMe) {
+        askTarget(r, function(t){ resolveAction(r, p, t, cont); });
+      } else {
+        var tgt = botTarget(p);
+        statusLine.textContent = p.name + (r === "freeze" ? " froze " : " played Flip Three on ") + tgt.name + ".";
+        resolveAction(r, p, tgt, cont);
+      }
+      return;
+    }
+    setTimeout(function(){ forcedLoop(p, done); }, 620);
+  }
+  // After the human acts, each live bot takes one turn, then control returns.
+  function botsTurn(done){
+    var bots = game.players.slice(1).filter(function(p){ return !p.done; });
+    var i = 0;
+    function step(){
+      if (game.over) return;
+      if (i >= bots.length) { done(); return; }
+      var p = bots[i++];
+      if (p.done) { step(); return; }
+      if (botShouldStay(p)) {
+        p.done = true; p.final = score(p);
+        renderTable();
+        setTimeout(step, 420);
+        return;
+      }
+      var r = draw(p);
+      renderTable();
+      if (endIfFlip7(r)) return;
+      if (r === "freeze" || r === "flip3") {
+        var tgt = botTarget(p);
+        statusLine.textContent = p.name + (r === "freeze" ? " froze " : " played Flip Three on ") + tgt.name + ".";
+        resolveAction(r, p, tgt, function(){
+          if (p.forced > 0 && !p.done) i--;
+          step();
+        });
+        return;
+      }
+      // Forced flips continue immediately for that bot.
+      if (p.forced > 0 && !p.done) { i--; setTimeout(step, 620); return; }
+      setTimeout(step, 620);
+    }
+    step();
+  }
+  function humanTurnReady(){
+    if (game.over) return;
+    var p = me();
+    if (p.done) {
+      // Human out: bots play to completion.
+      flipBtn.disabled = true; stayBtn.disabled = true;
+      botsTurn(function(){
+        if (game.players.every(function(x){ return x.done; })) finishGame();
+        else humanTurnReady();
+      });
+      return;
+    }
+    flipBtn.disabled = false;
+    stayBtn.disabled = p.forced > 0 || p.cards.length === 0;
+    flipBtn.textContent = p.forced > 0 ? "Flip ("+p.forced+" forced)" : "Flip";
+    statusLine.textContent = p.forced > 0 ? "Flip Three. " + p.forced + " forced flips." : "Your flip.";
+  }
+  flipBtn.addEventListener("click", function(){
+    var p = me();
+    if (game.over || p.done) return;
+    flipBtn.disabled = true; stayBtn.disabled = true;
+    var r = draw(p);
+    renderTable();
+    if (endIfFlip7(r)) return;
+    if (r === "saved") statusLine.textContent = "Duplicate discarded by Second Chance.";
+    if (r === "freeze" || r === "flip3") {
+      askTarget(r, function(t){
+        resolveAction(r, p, t, function(){ botsTurn(humanTurnReady); });
+      });
+      return;
+    }
+    if (p.forced > 0 && !p.done) { setTimeout(humanTurnReady, 500); return; }
+    setTimeout(function(){ botsTurn(humanTurnReady); }, 500);
+  });
+  stayBtn.addEventListener("click", function(){
+    var p = me();
+    if (game.over || p.done || p.forced > 0) return;
+    p.done = true; p.final = score(p);
+    renderTable();
+    statusLine.textContent = "Stayed at " + p.final + ". Bots finishing.";
+    humanTurnReady();
+  });
+
+  function shareString(place){
+    var p = me();
+    var circled = ["⓪","①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫"];
+    var parts = p.log.map(function(e){
+      var c = e.card, tok;
+      if (c.t==="num") tok = circled[c.v];
+      else if (c.t==="mod") tok = "✨+"+c.v;
+      else if (c.t==="x2") tok = "✖️2";
+      else if (c.t==="flip3") tok = "🔁3";
+      else if (c.t==="freeze") tok = "❄️";
+      else tok = "💚";
+      if (e.bust) tok = "❌" + tok;
+      if (e.saved) tok = tok + "💚";
+      return tok;
+    });
+    var medal = ["🥇","🥈","🥉","4️⃣"][place-1];
+    var tail = p.busted ? "💥 bust, 0 pts"
+      : p.flip7 ? "🌟 FLIP 7! " + p.final + " pts"
+      : "✅ stayed, " + p.final + " pts";
+    var d = new Date(key + "T12:00:00");
+    var dateStr = d.toLocaleDateString("en-US", {month:"short", day:"numeric"});
+    return "🃏 Daily Flip 7 · " + dateStr + (game.practice?" (practice)":"") + "\n" +
+           parts.join(" ") + "\n" +
+           tail + " · " + medal + " " + place + ["st","nd","rd","th"][place-1] + " of 4" +
+           " · best possible " + optimalScore(game.deck);
+  }
+  var lastPlace = null;
+  function drawShareImage(){
+    var p = me(), W = 900, H = 500;
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var g = cv.getContext("2d");
+    function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r);
+      g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+    g.fillStyle = "#5a3a22"; rr(0,0,W,H,36); g.fill();
+    var grad = g.createRadialGradient(W/2,H/2,80,W/2,H/2,560);
+    grad.addColorStop(0,"#1e7a46"); grad.addColorStop(1,"#0d4d2a");
+    g.fillStyle = grad; rr(18,18,W-36,H-36,28); g.fill();
+    g.textAlign = "center";
+    g.fillStyle = "#ffffff"; g.font = "bold 44px Verdana, sans-serif";
+    var d = new Date(key + "T12:00:00");
+    g.fillText("Daily Flip 7", W/2, 92);
+    g.font = "24px Verdana, sans-serif"; g.fillStyle = "#cfe8d8";
+    g.fillText(d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}) +
+      (game.practice ? " (practice)" : ""), W/2, 130);
+    var n = p.log.length, cw = Math.min(96, (W-140)/Math.max(n,1)), ch = cw*1.4;
+    var totalW = cw*n, x0 = (W-totalW)/2, y0 = 185;
+    p.log.forEach(function(e,i){
+      var c = e.card, lab = cardLabel(c);
+      var x = x0 + i*cw + 4, w = cw - 8;
+      g.save();
+      g.translate(x+w/2, y0+ch/2); g.rotate(((i%5)-2)*0.03); g.translate(-w/2,-ch/2);
+      g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 8; g.shadowOffsetY = 4;
+      g.fillStyle = "#a61e1e"; rr(0,0,w,ch,7); g.fill();
+      g.shadowBlur = 0; g.shadowOffsetY = 0;
+      g.save(); rr(0,0,w,ch,7); g.clip();
+      g.strokeStyle = "rgba(255,255,255,.18)"; g.lineWidth = 7;
+      for (var sx=-ch; sx<w+ch; sx+=18){
+        g.beginPath(); g.moveTo(sx,ch); g.lineTo(sx+ch,0); g.stroke();
+      }
+      g.restore();
+      g.strokeStyle = "#ffffff"; g.lineWidth = 3; rr(2,2,w-4,ch-4,6); g.stroke();
+      if (e.bust){
+        g.strokeStyle = "#c92a2a"; g.lineWidth = 7; g.lineCap = "round";
+        g.beginPath(); g.moveTo(10,10); g.lineTo(w-10,ch-10);
+        g.moveTo(w-10,10); g.lineTo(10,ch-10); g.stroke();
+      }
+      g.restore();
+    });
+    var medal = ["1st","2nd","3rd","4th"][lastPlace-1];
+    var tail = p.busted ? "Bust, 0 pts" : p.flip7 ? "FLIP 7! " + p.final + " pts"
+      : "Stayed, " + p.final + " pts";
+    g.fillStyle = "#ffd43b"; g.font = "bold 38px Verdana, sans-serif";
+    g.fillText(tail + "  ·  " + medal + " of 4", W/2, y0+ch+78);
+    g.fillStyle = "#cfe8d8"; g.font = "24px Verdana, sans-serif";
+    g.fillText("cameronkozlin.com/flip7", W/2, y0+ch+122);
+    return cv;
+  }
+  function showShare(place){
+    lastPlace = place;
+    var img = document.getElementById("shareImg");
+    img.src = drawShareImage().toDataURL("image/png");
+    img.hidden = false;
+  }
+
+
+  document.getElementById("shareBtn").addEventListener("click", function(){
+    var btn = this;
+    function done(msg){ btn.textContent = msg;
+      setTimeout(function(){ btn.textContent = "Share result"; }, 1800); }
+    drawShareImage().toBlob(function(blob){
+      var file = new File([blob], "daily-flip7-" + key + ".png", {type:"image/png"});
+      var p = me();
+      var d = new Date(key + "T12:00:00");
+      var brief = "Flip 7 " + d.toLocaleDateString("en-US",{month:"short",day:"numeric"}) + ": " +
+        (p.busted ? "bust" : p.final + " pts") + ", " +
+        ["🥇","🥈","🥉","🫠"][lastPlace-1] + " " + lastPlace +
+        ["st","nd","rd","th"][lastPlace-1] + " place";
+      var text = brief + "\ncameronkozlin.com/flip7";
+      if (navigator.canShare && navigator.canShare({files:[file]})) {
+        navigator.share({files:[file], text:text}).then(function(){ done("Shared"); },
+          function(){});
+        return;
+      }
+      if (navigator.clipboard && window.ClipboardItem) {
+        var item = {"image/png": blob};
+        try { item["text/plain"] = new Blob([text], {type:"text/plain"}); } catch(e){}
+        navigator.clipboard.write([new ClipboardItem(item)])
+          .then(function(){ done("Copied image + text"); },
+                function(){ copyText(); });
+        return;
+      }
+      copyText();
+      function copyText(){
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function(){ done("Copied text"); },
+            function(){});
+        }
+      }
+    }, "image/png");
+  });
+  document.getElementById("practiceBtn").addEventListener("click", function(){ newGame(true); });
+
+  function loadStore(){
+    try { return JSON.parse(localStorage.getItem("dailyFlip7v3") || "{}"); } catch(e){ return {}; }
+  }
+  function saveResult(place){
+    var s = loadStore();
+    if (s[key]) return;
+    s[key] = { score:me().final, place:place, busted:me().busted, flip7:me().flip7,
+      players: game.players.map(function(p){
+        return { name:p.name, final:p.final, busted:p.busted, flip7:p.flip7,
+                 log:p.log.map(function(e){
+                   var c=e.card;
+                   return (c.t==="num"||c.t==="mod" ? c.t+":"+c.v : c.t) + (e.bust?"!":"") + (e.saved?"~":"");
+                 }) };
+      }) };
+    try { localStorage.setItem("dailyFlip7v3", JSON.stringify(s)); } catch(e){}
+    renderStats(s);
+  }
+  function renderStats(s){
+    s = s || loadStore();
+    var days = Object.keys(s).sort();
+    if (!days.length) { statsLine.textContent = ""; return; }
+    var total = days.reduce(function(a,d){ return a + s[d].score; }, 0);
+    var wins = days.filter(function(d){ return s[d].place === 1; }).length;
+    var streak = 0, cursor = new Date();
+    function k(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+    if (!s[k(cursor)]) cursor.setDate(cursor.getDate()-1);
+    while (s[k(cursor)]) { streak++; cursor.setDate(cursor.getDate()-1); }
+    statsLine.textContent = "Played " + days.length + " · Streak " + streak +
+      " · Wins " + wins + " · Average " + (total/days.length).toFixed(1);
+  }
+
+  var store = loadStore();
+  newGame(false);
+  renderStats(store);
+  if (store[key]) {
+    var r = store[key];
+    game.over = true;
+    r.players.forEach(function(sp, i){
+      var p = game.players[i];
+      p.name = sp.name; p.final = sp.final; p.busted = sp.busted; p.flip7 = sp.flip7; p.done = true;
+      p.log = sp.log.map(function(s){
+        var bust = s.endsWith("!"), saved = s.endsWith("~");
+        var core = bust || saved ? s.slice(0,-1) : s;
+        var parts = core.split(":");
+        var card = parts.length === 2 ? {t:parts[0], v:Number(parts[1])} : {t:parts[0]};
+        return {card:card, bust:bust, saved:saved};
+      });
+      p.cards = p.log.filter(function(e){ return !e.bust && !e.saved; }).map(function(e){ return e.card; });
+    });
+    renderTable();
+    flipBtn.disabled = true; stayBtn.disabled = true;
+    statusLine.textContent = "Already played today. Final score: " + r.score +
+      ". Best possible: " + optimalScore(game.deck) + ". New hand tomorrow.";
+    showShare(r.place);
+    endRow.hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
