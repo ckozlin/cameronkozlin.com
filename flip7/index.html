@@ -164,6 +164,14 @@
 
   #subtitle{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555;margin-top:2px}
   #helpBtn{vertical-align:middle;font-size:16px}
+
+  #resultTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+  #resultTiles[hidden]{display:none}
+  .rtile{background:#fff;border:1px solid #d8e2e2;border-radius:10px;padding:10px 4px 8px;
+    box-shadow:0 1px 3px rgba(20,33,61,.08)}
+  .rtile .rnum{font-family:Verdana,Geneva,sans-serif;font-weight:bold;font-size:23px;color:#14213d;line-height:1.1}
+  .rtile .rlabel{font-family:Verdana,Geneva,sans-serif;font-size:9.5px;letter-spacing:.09em;color:#8a94a6;text-transform:uppercase;margin-top:2px}
+  .rtile .rsub{font-family:Verdana,Geneva,sans-serif;font-size:11px;color:#0e7c86;margin-top:1px}
 </style>
 </head>
 <body class="fun-page">
@@ -187,6 +195,7 @@
   <main>
     <div id="felt"><div id="opponents"></div><div id="deckPile"></div><div id="table"></div></div>
     <div id="statusLine"></div>
+    <div id="resultTiles" hidden></div>
     <div class="controls"><div class="btnrow" id="controlsRow">
       <button type="button" class="bigbtn" id="flipBtn">Flip</button>
       <button type="button" class="bigbtn" id="stayBtn" disabled>Stay</button>
@@ -297,6 +306,7 @@
   }
   function newGame(practice){
     var deck = noEarlyFreeze(practice ? shuffled(buildDeck(), Math.random) : shuffled(buildDeck(), mulberry32(hashSeed("flip7-"+key))));
+    evDecisions = [];
     game = { deck:deck, idx:0, over:false, practice:!!practice,
              players:[ makePlayer("You", true) ] };
     var botNames = pickBotNames(practice);
@@ -306,6 +316,7 @@
     renderTable();
     statusLine.textContent = practice ? "Practice hand, random deck. Your flip." : "Your flip.";
     endRow.hidden = true; document.getElementById("shareImg").hidden = true;
+    document.getElementById("resultTiles").hidden = true;
     flipBtn.disabled = false; stayBtn.disabled = true; flipBtn.textContent = "Flip";
   }
   function me(){ return game.players[0]; }
@@ -478,6 +489,68 @@
               numCount:0,cards:0,stayAt:st,flip7:false}; })};
     return solve(init, {k:"human"});
   }
+  // EV grading (mockup): score-only Monte Carlo over the unseen cards.
+  // Bots only matter through cards already seen, which are out of the deck.
+  var evDecisions = [];
+  function evSnapshot(choice){
+    var p = me();
+    evDecisions.push({ choice:choice, score:score(p),
+      nums:Object.keys(p.nums).map(Number), chances:p.chances,
+      cards:p.cards.slice(), remaining:game.deck.slice(game.idx) });
+  }
+  function evRollout(snap){
+    var deck = shuffled(snap.remaining.slice(), Math.random);
+    var nums = {}; snap.nums.forEach(function(n){ nums[n]=true; });
+    var numCount = snap.nums.length, chances = snap.chances, forced = 0, idx = 0;
+    var cards = snap.cards.slice();
+    function sc(){ var sum=0,mods=0,x2=false;
+      cards.forEach(function(c){ if(c.t==="num")sum+=c.v; else if(c.t==="mod")mods+=c.v; else if(c.t==="x2")x2=true; });
+      return (x2?sum*2:sum)+mods; }
+    function wantFlip(){
+      if (forced > 0) return true;
+      var cur = sc(), bust = 0, gain = 0, left = deck.length - idx;
+      if (!left) return false;
+      for (var i=idx;i<deck.length;i++){ var c=deck[i];
+        if (c.t==="num" && nums[c.v]) bust++;
+        else if (c.t==="num") gain += c.v;
+        else if (c.t==="mod") gain += c.v;
+        else if (c.t==="x2") gain += cur;
+        else if (c.t==="chance") gain += 4;
+      }
+      var bustP = chances > 0 ? 0 : bust/left;
+      return (1-bustP) * (cur + gain/left) > cur;
+    }
+    while (idx < deck.length){
+      if (!wantFlip()) return sc();
+      if (forced > 0) forced--;
+      var c = deck[idx++];
+      if (c.t === "num" && nums[c.v]){
+        if (chances > 0){ chances--; continue; }
+        return 0;
+      }
+      if (c.t === "num"){ nums[c.v]=true; numCount++; cards.push(c);
+        if (numCount === 7) return sc() + 15; }
+      else if (c.t === "chance") chances++;
+      else if (c.t === "flip3") forced += 3;
+      else if (c.t === "freeze") { /* score-only: no effect on own score */ }
+      else cards.push(c);
+    }
+    return sc();
+  }
+  function evGrade(){
+    if (!evDecisions.length) return null;
+    var optimal = 0, lost = 0, SIMS = 3000;
+    evDecisions.forEach(function(d){
+      var total = 0;
+      for (var i=0;i<SIMS;i++) total += evRollout(d);
+      var evFlip = total/SIMS, evStay = d.score;
+      var chosen = d.choice === "flip" ? evFlip : evStay;
+      var other = d.choice === "flip" ? evStay : evFlip;
+      if (chosen >= other - 0.25) optimal++;
+      lost += Math.max(0, other - chosen);
+    });
+    return { optimal:optimal, total:evDecisions.length, lost:lost };
+  }
   function finishGame(){
     game.over = true;
     game.players.forEach(function(p, pIdx){
@@ -488,12 +561,22 @@
     var ranked = game.players.slice().sort(function(a,b){ return b.final-a.final; });
     var place = ranked.indexOf(me()) + 1;
     var suffix = ["st","nd","rd","th"][place-1];
-    statusLine.textContent = me().busted
-      ? "Bust. You finished " + place + suffix + " of 4."
-      : "Final score " + me().final + ". You finished " + place + suffix + " of 4.";
+    statusLine.textContent = me().busted ? "Bust." : "Hand over.";
     var bestPossible = optimalScore(game.deck);
-    statusLine.textContent += " Best possible: " + bestPossible +
-      (bestPossible > 0 ? " (" + Math.round(me().final / bestPossible * 100) + "% of best)." : ".");
+    var ev = evGrade();
+    var tiles = [
+      [me().final, "Score", ""],
+      [place + suffix, "Place", "of 4"],
+      [bestPossible, "Best possible", bestPossible > 0 ? Math.round(me().final / bestPossible * 100) + "% of best" : ""],
+      [ev ? ev.optimal + "/" + ev.total : "—", "EV-optimal", ev ? ev.lost.toFixed(1) + " EV lost" : ""]
+    ];
+    var rt = document.getElementById("resultTiles");
+    rt.innerHTML = tiles.map(function(t){
+      return '<div class="rtile"><div class="rnum">' + t[0] + '</div>' +
+        '<div class="rlabel">' + t[1] + '</div>' +
+        (t[2] ? '<div class="rsub">' + t[2] + '</div>' : '') + '</div>';
+    }).join("");
+    rt.hidden = false;
     flipBtn.disabled = true; stayBtn.disabled = true;
     if (!game.practice) saveResult(place);
     showShare(place);
@@ -610,6 +693,7 @@
   flipBtn.addEventListener("click", function(){
     var p = me();
     if (game.over || p.done) return;
+    if (p.forced === 0 && p.cards.length > 0) evSnapshot("flip");
     flipBtn.disabled = true; stayBtn.disabled = true;
     var r = draw(p);
     renderTable();
@@ -627,6 +711,7 @@
   stayBtn.addEventListener("click", function(){
     var p = me();
     if (game.over || p.done || p.forced > 0) return;
+    evSnapshot("stay");
     p.done = true; p.final = score(p);
     renderTable();
     statusLine.textContent = "Stayed at " + p.final + ". Bots finishing.";
