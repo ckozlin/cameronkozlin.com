@@ -148,6 +148,22 @@
   #shareImg{display:block;width:100%;max-width:460px;margin:14px auto 4px;border-radius:14px;
     box-shadow:0 4px 14px rgba(0,0,0,.25)}
   #shareImg[hidden]{display:none}
+
+  #helpBtn{border:none;background:none;color:#0e7c86;font-size:19px;
+    cursor:pointer;vertical-align:super;padding:2px;line-height:1}
+  #helpOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:20px}
+  #helpOverlay[hidden]{display:none}
+  #helpCard{position:relative;background:#fffdf4;border:3px solid #0e7c86;border-radius:14px;
+    max-width:420px;width:100%;padding:22px 24px 14px;box-shadow:0 10px 30px rgba(0,0,0,.4);
+    font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1.5;color:#222}
+  #helpCard h2{margin:0 0 10px;color:#000080;font-size:21px}
+  #helpCard p{margin:0 0 10px}
+  #helpClose{position:absolute;top:8px;right:12px;border:none;background:none;font-size:26px;
+    cursor:pointer;color:#666;line-height:1;padding:4px}
+
+  #subtitle{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555;margin-top:2px}
+  #helpBtn{vertical-align:middle;font-size:16px}
 </style>
 </head>
 <body class="fun-page">
@@ -164,6 +180,7 @@
 
   <header>
     <h1>Daily Flip 7</h1>
+    <div id="subtitle">One hand a day · same deck for everyone</div>
     <div id="dateLine"></div>
   </header>
   <hr class="rainbow">
@@ -181,7 +198,17 @@
       <button type="button" class="bigbtn" id="practiceBtn">Practice hand</button>
     </div>
     <div id="statsLine"></div>
-    <div class="rules" style="text-align:center"><a href="https://flip7score.com/how-to-play" target="_blank" rel="noopener">Flip 7 rules</a><div style="font-size:11px;color:#888;margin-top:6px">Unofficial fan game. Flip 7 is a trademark of The Op Games; not affiliated or endorsed.</div></div>
+    <div class="rules" style="text-align:center"><a href="https://flip7score.com/how-to-play" target="_blank" rel="noopener">Flip 7 rules</a> <button type="button" id="helpBtn" aria-label="How it works" title="How it works">ⓘ</button><div style="font-size:11px;color:#888;margin-top:6px">Unofficial fan game. Flip 7 is a trademark of The Op Games; not affiliated or endorsed.</div></div>
+    <div id="helpOverlay" hidden>
+      <div id="helpCard" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <button type="button" id="helpClose" aria-label="Close">×</button>
+        <h2 id="helpTitle">How it works</h2>
+        <p>One hand of Flip 7 a day, against three bots. Everyone gets the same shuffled deck today, so scores are comparable.</p>
+        <p><strong>Flip</strong> to take a card, <strong>Stay</strong> to bank your points. Flip a number you already have and you bust for 0. Seven different numbers ends the hand with a +15 bonus.</p>
+        <p>Draw Freeze or Flip Three and tap a player to aim it. Second Chance saves you from one duplicate. Modifiers add points, x2 doubles your numbers.</p>
+        <p>Your daily result locks when the hand ends. Practice hands are unlimited and don't count.</p>
+      </div>
+    </div>
   </main>
   </div>
 </div></div>
@@ -760,6 +787,11 @@
       " · Wins " + wins + " · Average " + (total/days.length).toFixed(1);
   }
 
+
+  var helpOverlay = document.getElementById("helpOverlay");
+  document.getElementById("helpBtn").addEventListener("click", function(){ helpOverlay.hidden = false; });
+  document.getElementById("helpClose").addEventListener("click", function(){ helpOverlay.hidden = true; });
+  helpOverlay.addEventListener("click", function(e){ if (e.target === helpOverlay) helpOverlay.hidden = true; });
   var store = loadStore();
   newGame(false);
   renderStats(store);
