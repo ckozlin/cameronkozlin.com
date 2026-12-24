@@ -551,19 +551,8 @@
     });
     return { optimal:optimal, total:evDecisions.length, lost:lost };
   }
-  function finishGame(){
-    game.over = true;
-    game.players.forEach(function(p, pIdx){
-      if (p.final === null) p.final = score(p) + (p.flip7 ? 15 : 0);
-      p.done = true;
-    });
-    renderTable();
-    var ranked = game.players.slice().sort(function(a,b){ return b.final-a.final; });
-    var place = ranked.indexOf(me()) + 1;
+  function showTiles(place, bestPossible, ev){
     var suffix = ["st","nd","rd","th"][place-1];
-    statusLine.textContent = me().busted ? "Bust." : "Hand over.";
-    var bestPossible = optimalScore(game.deck);
-    var ev = evGrade();
     var tiles = [
       [me().final, "Score", ""],
       [place + suffix, "Place", "of 4"],
@@ -577,8 +566,23 @@
         (t[2] ? '<div class="rsub">' + t[2] + '</div>' : '') + '</div>';
     }).join("");
     rt.hidden = false;
+  }
+  function finishGame(){
+    game.over = true;
+    game.players.forEach(function(p, pIdx){
+      if (p.final === null) p.final = score(p) + (p.flip7 ? 15 : 0);
+      p.done = true;
+    });
+    renderTable();
+    var ranked = game.players.slice().sort(function(a,b){ return b.final-a.final; });
+    var place = ranked.indexOf(me()) + 1;
+    var suffix = ["st","nd","rd","th"][place-1];
+    statusLine.textContent = me().busted ? "Bust." : "Hand over.";
+    var bestPossible = optimalScore(game.deck);
+    var ev = evGrade();
+    showTiles(place, bestPossible, ev);
     flipBtn.disabled = true; stayBtn.disabled = true;
-    if (!game.practice) saveResult(place);
+    if (!game.practice) saveResult(place, ev);
     showShare(place);
     endRow.hidden = false;
   }
@@ -762,10 +766,9 @@
     g.font = "24px Verdana, sans-serif"; g.fillStyle = "#cfe8d8";
     g.fillText(d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}) +
       (game.practice ? " (practice)" : ""), W/2, 130);
-    var n = p.log.length, cw = Math.min(96, (W-140)/Math.max(n,1)), ch = cw*1.4;
+    var n = 7, cw = Math.min(96, (W-140)/n), ch = cw*1.4;
     var totalW = cw*n, x0 = (W-totalW)/2, y0 = 185;
-    p.log.forEach(function(e,i){
-      var c = e.card, lab = cardLabel(c);
+    for (var i=0;i<n;i++){
       var x = x0 + i*cw + 4, w = cw - 8;
       g.save();
       g.translate(x+w/2, y0+ch/2); g.rotate(((i%5)-2)*0.03); g.translate(-w/2,-ch/2);
@@ -779,13 +782,8 @@
       }
       g.restore();
       g.strokeStyle = "#ffffff"; g.lineWidth = 3; rr(2,2,w-4,ch-4,6); g.stroke();
-      if (e.bust){
-        g.strokeStyle = "#c92a2a"; g.lineWidth = 7; g.lineCap = "round";
-        g.beginPath(); g.moveTo(10,10); g.lineTo(w-10,ch-10);
-        g.moveTo(w-10,10); g.lineTo(10,ch-10); g.stroke();
-      }
       g.restore();
-    });
+    }
     var medal = ["1st","2nd","3rd","4th"][lastPlace-1];
     var tail = p.busted ? "Bust, 0 pts" : p.flip7 ? "FLIP 7! " + p.final + " pts"
       : "Stayed, " + p.final + " pts";
@@ -843,10 +841,10 @@
   function loadStore(){
     try { return JSON.parse(localStorage.getItem("dailyFlip7v3") || "{}"); } catch(e){ return {}; }
   }
-  function saveResult(place){
+  function saveResult(place, ev){
     var s = loadStore();
     if (s[key]) return;
-    s[key] = { score:me().final, place:place, busted:me().busted, flip7:me().flip7,
+    s[key] = { score:me().final, place:place, busted:me().busted, flip7:me().flip7, ev:ev,
       players: game.players.map(function(p){
         return { name:p.name, final:p.final, busted:p.busted, flip7:p.flip7,
                  log:p.log.map(function(e){
@@ -896,8 +894,8 @@
     });
     renderTable();
     flipBtn.disabled = true; stayBtn.disabled = true;
-    statusLine.textContent = "Already played today. Final score: " + r.score +
-      ". Best possible: " + optimalScore(game.deck) + ". New hand tomorrow.";
+    statusLine.textContent = me().busted ? "Bust." : "Hand over.";
+    showTiles(r.place, optimalScore(game.deck), r.ev || null);
     showShare(r.place);
     endRow.hidden = false;
   }
