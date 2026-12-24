@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Daily Ride the Bus — Cameron Kozlin</title>
+<link rel="stylesheet" href="/assets/fun.css">
+<style>
+  body.fun-page{font-family:"Times New Roman",Times,serif;color:#14213d}
+  .fun-page .page{max-width:640px}
+  .fun-page .inner{padding:14px 16px 18px}
+  header{text-align:center}
+  h1{margin:4px 0 2px;font-size:34px}
+  #dateLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555}
+  main{padding:6px 0 4px}
+  .rail{background:linear-gradient(145deg,#7a4a21,#5b3413 40%,#7a4a21);border-radius:22px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  .felt{background:radial-gradient(ellipse at 50% 35%,#1a7a47,#0e5a32 65%,#0a4526);border-radius:14px;padding:14px 12px;color:#fff;font-family:Verdana,Geneva,sans-serif;overflow:hidden}
+  .felt *{box-sizing:border-box}
+  .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .title{font-size:17px;font-weight:bold;color:#f2c94c;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .date{font-size:11px;color:rgba(255,255,255,.75);white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+  .stat{background:rgba(0,0,0,.25);border:1px solid rgba(242,201,76,.45);border-radius:8px;padding:6px 2px;text-align:center;min-width:0}
+  .stat b{display:block;font-size:17px;color:#f2c94c}
+  .stat span{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.8);white-space:nowrap}
+  .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+  .slot{aspect-ratio:.72;border:2px dashed rgba(255,255,255,.45);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:rgba(0,0,0,.18);min-width:0}
+  .slot.active{border-style:solid;border-color:#f2c94c;box-shadow:0 0 10px rgba(242,201,76,.55)}
+  .slot.filled{background:#fff;border-style:solid;border-color:#ddd;box-shadow:0 3px 6px rgba(0,0,0,.35)}
+  .slot .stop{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.75);white-space:nowrap}
+  .slot.filled .stop{color:#999}
+  .card{font-size:30px;font-weight:bold;line-height:1}
+  .suit{font-size:25px;line-height:1.15}
+  .red{color:#c81e1e}.black{color:#1a1a1a}
+  .q{font-size:28px;font-weight:bold;color:rgba(255,255,255,.55)}
+  .prompt{text-align:center;font-size:18px;font-weight:bold;margin:12px 0 2px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .sub{text-align:center;font-size:12px;color:rgba(255,255,255,.75);margin-bottom:12px}
+  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .opts.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .felt button{font-family:inherit;cursor:pointer;font-weight:bold;border-radius:8px;padding:14px 2px;border:2px solid rgba(242,201,76,.7);background:#fff;color:#1a1a1a;box-shadow:0 3px 0 rgba(0,0,0,.35);min-width:0;overflow:hidden;font-size:15px}
+  .felt button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .felt button.redbtn{background:#c81e1e;color:#fff}
+  .felt button.blackbtn{background:#1a1a1a;color:#fff}
+  .felt button .sym{display:block;font-size:24px;line-height:1.1}
+  .felt button .nm{display:block;font-size:min(12px,3.1vw);letter-spacing:-.02em;white-space:nowrap}
+  .felt button.primary{width:100%;background:#f2c94c;color:#3a2a00;border-color:#ffe08a;padding:14px}
+  .msg{text-align:center;font-weight:bold;min-height:24px;margin:10px 0;font-size:16px}
+  .bad{color:#ffb3b3}.good{color:#ffe08a}
+  .log{text-align:center;font-size:15px;letter-spacing:2px;margin:10px 0 2px;word-break:break-all}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+  .tile{background:#fff;color:#1a1a1a;border-radius:8px;padding:9px 2px;text-align:center;box-shadow:0 3px 6px rgba(0,0,0,.3);min-width:0}
+  .tile b{display:block;font-size:17px}
+  .tile span{font-size:9px;text-transform:uppercase;letter-spacing:.04em;color:#777}
+  .share{background:rgba(0,0,0,.3);border:1px solid rgba(242,201,76,.45);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:13px;text-align:center;margin:10px 0}
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .row button{padding:8px 4px;font-size:12px;background:transparent;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.35);box-shadow:none;font-weight:normal;white-space:nowrap}
+  #statsLine{text-align:center;font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555;margin-top:12px}
+</style>
+</head>
+<body class="fun-page">
+<div class="page"><div class="window">
+  <div class="titlebar">
+    <span>Daily Ride the Bus — Cameron Kozlin</span>
+    <span class="dots"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
+  </div>
+
+  <div class="inner">
+    <div class="marquee" aria-hidden="true"><span>★ four stops ★ red or black ★ higher or lower ★ inside or outside ★ guess the suit ★ wrong guess, back to stop 1 ★</span></div>
+  <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="daily"></nav>
+<script src="/assets/nav.js"></script>
+
+  <header>
+    <h1>Daily Ride the Bus</h1>
+    <div id="dateLine"></div>
+  </header>
+  <hr class="rainbow">
+
+  <main>
+    <div class="rail"><div class="felt" id="app"></div></div>
+    <div id="statsLine"></div>
+  </main>
+  </div>
+</div></div>
+<script src="/assets/games.js"></script>
+<script>
+(function(){
+  "use strict";
+  var SUITS=[{s:"♠",n:"Spades",red:false},{s:"♥",n:"Hearts",red:true},{s:"♦",n:"Diamonds",red:true},{s:"♣",n:"Clubs",red:false}];
+  var RANKS={11:"J",12:"Q",13:"K",14:"A"};
+  function rl(r){return RANKS[r]||r}
+  function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  var TODAY=dateKey(new Date());
+  document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+
+  function hash(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  function deckFor(seedKey){
+    var a=hash(seedKey);
+    function rnd(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+    var d=[];for(var s=0;s<4;s++)for(var r=2;r<=14;r++)d.push({r:r,s:s});
+    for(var i=d.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var tmp=d[i];d[i]=d[j];d[j]=tmp}
+    return d;
+  }
+  function fullDeck(){var d=[];for(var s=0;s<4;s++)for(var r=2;r<=14;r++)d.push({r:r,s:s});return d}
+  function optionsFor(stage,c){
+    if(stage===0)return[{label:"Red",cls:"redbtn",test:function(x){return SUITS[x.s].red}},{label:"Black",cls:"blackbtn",test:function(x){return !SUITS[x.s].red}}];
+    if(stage===1)return[{label:"Higher than "+rl(c[0].r),test:function(x){return x.r>c[0].r}},{label:"Lower than "+rl(c[0].r),test:function(x){return x.r<c[0].r}}];
+    if(stage===2){var lo=Math.min(c[0].r,c[1].r),hi=Math.max(c[0].r,c[1].r);
+      return[{label:"Inside "+rl(lo)+"–"+rl(hi),test:function(x){return x.r>lo&&x.r<hi}},
+              {label:"Outside "+rl(lo)+"–"+rl(hi),test:function(x){return x.r<lo||x.r>hi}},
+              {label:"Post",post:true,test:function(x){return x.r===lo||x.r===hi}}];}
+    return SUITS.map(function(su,i){return{label:'<span class="sym">'+su.s+'</span><span class="nm">'+su.n+"</span>",cls:su.red?"red":"black",test:function(x){return x.s===i}}});
+  }
+  function greedyIdx(stage,cur,pool){
+    var opts=optionsFor(stage,cur),best=0,bestN=-1;
+    opts.forEach(function(o,i){var n=0;pool.forEach(function(c){if(o.test(c))n++});if(n>bestN){bestN=n;best=i}});
+    return best;
+  }
+  // EV of each option = expected extra cards to get off the bus, Monte Carlo
+  // over shuffles of the unseen cards, greedy play after this decision.
+  // Common shuffles across options so the comparison is not simulation noise.
+  function evForOptions(remaining,stage,cur){
+    var R=600,opts=optionsFor(stage,cur),totals=opts.map(function(){return 0});
+    for(var r=0;r<R;r++){
+      var pool=remaining.slice();
+      for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t}
+      opts.forEach(function(o,oi){
+        var p=pool,pos=0,st=stage,c=cur.slice(),cards=0,first=true;
+        while(st<4&&cards<300){
+          if(pos>=p.length){p=fullDeck();for(var k=p.length-1;k>0;k--){var m=Math.floor(Math.random()*(k+1));var t2=p[k];p[k]=p[m];p[m]=t2}pos=0}
+          var choice=first?oi:greedyIdx(st,c,p.slice(pos));
+          var opt=optionsFor(st,c)[choice];
+          var card=p[pos++];cards++;first=false;
+          if(opt.test(card)){c.push(card);st++}else{c=[];st=0}
+        }
+        totals[oi]+=cards;
+      });
+    }
+    return totals.map(function(t){return t/R});
+  }
+
+  function freshState(seedKey){
+    return {idx:0,stage:0,current:[],buses:1,log:[],done:false,failed:null,
+      seedKey:seedKey,copied:false,evOptimal:0,evTotal:0,evLost:0,calledPost:false};
+  }
+  function loadStore(){try{return JSON.parse(localStorage.getItem("dailyBusV1")||"{}")}catch(e){return{}}}
+  function saveDaily(){
+    if(state.seedKey!==TODAY)return;
+    var s=loadStore();s[TODAY]=state;
+    try{localStorage.setItem("dailyBusV1",JSON.stringify(s))}catch(e){}
+    renderStats();
+  }
+  var store=loadStore();
+  var state=store[TODAY]||freshState(TODAY);
+  function isPractice(){return state.seedKey!==TODAY}
+
+  window.guess=function(i){
+    var deck=deckFor(state.seedKey);
+    var evs=evForOptions(deck.slice(state.idx),state.stage,state.current);
+    var best=Math.min.apply(null,evs),lost=Math.max(0,evs[i]-best);
+    state.evTotal++;state.evLost+=lost;if(lost<=0.05)state.evOptimal++;
+    var opt=optionsFor(state.stage,state.current)[i];
+    var card=deck[state.idx];state.idx++;
+    var ok=opt.test(card);
+    state.log.push(ok?(opt.post?"🎯":"🟩"):"🟥");state.copied=false;
+    if(ok){
+      if(opt.post)state.calledPost=true;
+      state.current.push(card);state.stage++;
+      if(state.stage===4)state.done=true;
+    }else state.failed=card;
+    saveDaily();render();
+  };
+  window.nextBus=function(){state.current=[];state.stage=0;state.failed=null;state.buses++;saveDaily();render()};
+  window.practice=function(){state=freshState("practice-"+Date.now()+"-"+Math.random());render()};
+  window.todaysBus=function(){var s=loadStore();state=s[TODAY]||freshState(TODAY);render()};
+  function shareText(){
+    return "🚌 Daily Ride the Bus "+TODAY+"\nGot off in "+state.buses+(state.buses===1?" bus":" buses")+" · "+state.idx+" cards"+(state.calledPost?" · called the post 🎯":"")+"\n"+state.log.join("")+"\ncameronkozlin.com/bus";
+  }
+  window.copyShare=function(){
+    var text=shareText();
+    function done(){state.copied=true;render()}
+    if(navigator.share){navigator.share({text:text}).then(done,function(){})}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){})}
+  };
+  function cardHTML(c){var su=SUITS[c.s],col=su.red?"red":"black";
+    return '<div class="card '+col+'">'+rl(c.r)+'</div><div class="suit '+col+'">'+su.s+"</div>"}
+  var PROMPTS=["Red or black?","Higher or lower?","Inside, outside, or post?","Guess the suit"];
+  var SUBS=["Stop 1 of 4","Stop 2 of 4 · ties lose","Stop 3 of 4","Stop 4 of 4 · get off the bus"];
+  function render(){
+    var slots="";
+    for(var i=0;i<4;i++){
+      var inner='<div class="q">?</div>',filled=false;
+      if(state.current[i]){inner=cardHTML(state.current[i]);filled=true}
+      else if(state.failed&&i===state.stage){inner=cardHTML(state.failed);filled=true}
+      slots+='<div class="slot'+(filled?" filled":"")+(!state.done&&!state.failed&&i===state.stage?" active":"")+'"><div class="stop">Stop '+(i+1)+"</div>"+inner+"</div>";
+    }
+    var body="";
+    if(state.done){
+      body='<div class="msg good">🎉 You got off the bus!</div>'
+        +'<div class="tiles">'
+        +'<div class="tile"><b>'+state.buses+"</b><span>Buses</span></div>"
+        +'<div class="tile"><b>'+state.idx+"</b><span>Cards</span></div>"
+        +'<div class="tile"><b>'+state.evOptimal+"/"+state.evTotal+"</b><span>EV-optimal</span></div>"
+        +'<div class="tile"><b>'+state.evLost.toFixed(2)+"</b><span>EV lost</span></div></div>"
+        +(isPractice()?"":'<div class="share">'+shareText()+'</div><button type="button" class="primary" onclick="copyShare()">'+(state.copied?"Copied ✓":"Share result")+"</button>");
+    }else if(state.failed){
+      body='<div class="msg bad">Wrong. Back to stop 1.</div><button type="button" class="primary" onclick="nextBus()">Next bus 🚌</button>';
+    }else{
+      var opts=optionsFor(state.stage,state.current);
+      var cls=opts.length===4?" four":opts.length===3?" three":"";
+      body='<div class="prompt">'+PROMPTS[state.stage]+'</div><div class="sub">'+SUBS[state.stage]+"</div>"
+        +'<div class="opts'+cls+'">'
+        +opts.map(function(o,i){return '<button type="button" class="'+(o.cls||"")+'" onclick="guess('+i+')">'+o.label+"</button>"}).join("")
+        +"</div>";
+    }
+    document.getElementById("app").innerHTML=
+      '<div class="top"><div class="title">🚌 RIDE THE BUS</div><div class="date">'+(isPractice()?"practice":TODAY)+"</div></div>"
+      +'<div class="stats"><div class="stat"><b>'+state.buses+"</b><span>Bus</span></div>"
+      +'<div class="stat"><b>'+state.idx+"</b><span>Cards</span></div>"
+      +'<div class="stat"><b>'+(state.done?4:state.stage)+" / 4</b><span>Stops</span></div></div>"
+      +'<div class="slots">'+slots+"</div>"+body
+      +(state.log.length?'<div class="log">'+state.log.join("")+"</div>":"")
+      +'<div class="row">'
+      +(isPractice()?'<button type="button" onclick="todaysBus()">Today\'s bus</button>':"<span></span>")
+      +'<button type="button" onclick="practice()">Practice deck</button></div>';
+  }
+  function renderStats(){
+    var s=loadStore();
+    var days=Object.keys(s).filter(function(d){return s[d].done}).sort();
+    var el=document.getElementById("statsLine");
+    if(!days.length){el.textContent="";return}
+    var total=days.reduce(function(a,d){return a+s[d].buses},0);
+    var streak=0,cursor=new Date();
+    if(!(s[dateKey(cursor)]&&s[dateKey(cursor)].done))cursor.setDate(cursor.getDate()-1);
+    while(s[dateKey(cursor)]&&s[dateKey(cursor)].done){streak++;cursor.setDate(cursor.getDate()-1)}
+    el.textContent="Played "+days.length+" · Streak "+streak+" · Average "+(total/days.length).toFixed(1)+" buses";
+  }
+  render();renderStats();
+})();
+</script>
+</body>
+</html>
