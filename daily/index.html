@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Daily Games — Cameron Kozlin</title>
+<link rel="stylesheet" href="/assets/fun.css">
+<style>
+  body.fun-page{font-family:"Times New Roman",Times,serif;color:#14213d}
+  .fun-page .page{max-width:640px}
+  .fun-page .inner{padding:14px 16px 18px}
+  header{text-align:center}
+  h1{margin:4px 0 2px;font-size:34px}
+  #dateLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#555}
+  main{padding:6px 0 10px}
+  .game{display:block;text-decoration:none;border-radius:14px;padding:20px 18px;margin:14px 0;color:#fff;
+    box-shadow:0 5px 14px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.35)}
+  .game:visited{color:#fff}
+  .game:active{transform:translateY(2px)}
+  .game .gname{font-family:Verdana,Geneva,sans-serif;font-size:24px;font-weight:bold;letter-spacing:.02em}
+  .game .gstatus{font-family:Verdana,Geneva,sans-serif;font-size:13px;margin-top:5px;color:rgba(255,255,255,.85)}
+  .game.flip7{background:radial-gradient(ellipse at 50% 35%,#12808c,#0e7c86 60%,#0a5a62)}
+  .game.bus{background:radial-gradient(ellipse at 50% 35%,#1a7a47,#0e5a32 65%,#0a4526)}
+</style>
+</head>
+<body class="fun-page">
+<div class="page"><div class="window">
+  <div class="titlebar">
+    <span>Daily Games — Cameron Kozlin</span>
+    <span class="dots"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
+  </div>
+
+  <div class="inner">
+    <div class="marquee" aria-hidden="true"><span>★ one of each a day ★ same deck for everyone ★ practice unlimited ★</span></div>
+  <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="daily"></nav>
+<script src="/assets/nav.js"></script>
+
+  <header>
+    <h1>Daily Games</h1>
+    <div id="dateLine"></div>
+  </header>
+  <hr class="rainbow">
+
+  <main>
+    <a class="game flip7" href="/flip7/">
+      <div class="gname">🃏 Daily Flip 7</div>
+      <div class="gstatus" id="flip7Status"></div>
+    </a>
+    <a class="game bus" href="/bus/">
+      <div class="gname">🚌 Daily Ride the Bus</div>
+      <div class="gstatus" id="busStatus"></div>
+    </a>
+  </main>
+  </div>
+</div></div>
+<script src="/assets/games.js"></script>
+<script>
+(function(){
+  "use strict";
+  function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  var TODAY=dateKey(new Date());
+  document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  function load(key){try{return JSON.parse(localStorage.getItem(key)||"{}")}catch(e){return{}}}
+  var f=load("dailyFlip7v3")[TODAY];
+  document.getElementById("flip7Status").textContent=f
+    ? "✓ Played today · "+f.score+" pts · "+f.place+(f.place===1?"st":f.place===2?"nd":f.place===3?"rd":"th")+" of 4"
+    : "Not played yet today";
+  var b=load("dailyBusV1")[TODAY];
+  document.getElementById("busStatus").textContent=b&&b.done
+    ? "✓ Played today · got off in "+b.buses+(b.buses===1?" bus":" buses")
+    : b ? "In progress · bus "+b.buses
+    : "Not played yet today";
+})();
+</script>
+</body>
+</html>
