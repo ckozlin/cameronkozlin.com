@@ -177,7 +177,7 @@
   window.practice=function(){state=freshState("practice-"+Date.now()+"-"+Math.random());render()};
   window.todaysBus=function(){var s=loadStore();state=s[TODAY]||freshState(TODAY);render()};
   function shareText(){
-    return "🚌 Daily Bus Ride "+TODAY+"\nRode "+state.buses+(state.buses===1?" bus":" buses")+" · "+state.idx+ cards · expected "+Math.max(4,state.idx-state.evLost).toFixed(1)+" · EV-optimal "+state.evOptimal+"/"+state.evTotal+(state.calledPost?" · called the post 🎯":"")+"\n"+state.log.join("")+"\ncameronkozlin.com/busride";
+    return "🚌 Daily Bus Ride "+TODAY+"\nRode "+state.buses+(state.buses===1?" bus":" buses")+" · "+state.idx+" cards · expected "+Math.max(4,state.idx-state.evLost).toFixed(1)+" · EV-optimal "+state.evOptimal+"/"+state.evTotal+(state.calledPost?" · called the post 🎯":"")+"\n"+state.log.join("")+"\ncameronkozlin.com/busride";
   }
   window.copyShare=function(){
     var text=shareText();
