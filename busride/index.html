@@ -156,13 +156,14 @@
   var state=store[TODAY]||freshState(TODAY);
   function isPractice(){return state.seedKey!==TODAY}
 
+  function cardAt(idx){var d=Math.floor(idx/52);return deckFor(d===0?state.seedKey:state.seedKey+"#"+d)[idx%52]}
+  function remainingFrom(idx){var out=[];for(var k=0;k<52;k++)out.push(cardAt(idx+k));return out}
   window.guess=function(i){
-    var deck=deckFor(state.seedKey);
-    var evs=evForOptions(deck.slice(state.idx),state.stage,state.current);
+    var evs=evForOptions(remainingFrom(state.idx),state.stage,state.current);
     var best=Math.min.apply(null,evs),lost=Math.max(0,evs[i]-best);
     state.evTotal++;state.evLost+=lost;if(lost<=0.05)state.evOptimal++;
     var opt=optionsFor(state.stage,state.current)[i];
-    var card=deck[state.idx];state.idx++;
+    var card=cardAt(state.idx);state.idx++;
     var ok=opt.test(card);
     state.log.push(ok?(opt.post?"🎯":"🟩"):"🟥");state.copied=false;
     if(ok){
