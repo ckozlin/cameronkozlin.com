@@ -177,7 +177,7 @@
   window.practice=function(){state=freshState("practice-"+Date.now()+"-"+Math.random());render()};
   window.todaysBus=function(){var s=loadStore();state=s[TODAY]||freshState(TODAY);render()};
   function shareText(){
-    return "🚌 Daily Bus Ride "+TODAY+"\nRode "+state.buses+(state.buses===1?" bus":" buses")+" · "+state.idx+ cards · EV-optimal "+state.evOptimal+"/"+state.evTotal+(state.calledPost?" · called the post 🎯":"")+"\n"+state.log.join("")+"\ncameronkozlin.com/busride";
+    return "🚌 Daily Bus Ride "+TODAY+"\nRode "+state.buses+(state.buses===1?" bus":" buses")+" · "+state.idx+" cards · EV-optimal "+state.evOptimal+"/"+state.evTotal+(state.calledPost?" · called the post 🎯":"")+"\n"+state.log.join("")+"\ncameronkozlin.com/busride";
   }
   window.copyShare=function(){
     var text=shareText();
@@ -204,7 +204,7 @@
         +'<div class="tile"><b>'+state.buses+"</b><span>Buses</span></div>"
         +'<div class="tile"><b>'+state.idx+"</b><span>Cards</span></div>"
         +'<div class="tile"><b>'+state.evOptimal+"/"+state.evTotal+"</b><span>EV-optimal</span></div>"
-        +'<div class="tile"><b>'+state.evLost.toFixed(2)+"</b><span>EV lost</span></div>"</div>"
+        +'<div class="tile"><b>'+state.evLost.toFixed(2)+"</b><span>EV lost</span></div></div>"
         +(isPractice()?"":'<div class="share">'+shareText()+'</div><button type="button" class="primary" onclick="copyShare()">'+(state.copied?"Copied ✓":"Share result")+"</button>");
     }else if(state.failed){
       body='<div class="msg bad">Wrong. Back to stop 1.</div><button type="button" class="primary" onclick="nextBus()">Next bus 🚌</button>';
