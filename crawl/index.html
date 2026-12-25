@@ -126,7 +126,7 @@
   ];
 
   var rng,hp,maxHp,atk,gold,lv,xp,day,skills,path,practice=false;
-  function shareText(won,hpLeft,dayReached,pathArr){
+  function shareText(won,hpLeft,dayReached,pathArr,level){
     var d=new Date(key+"T12:00:00");
     var label=d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
     var squares=pathArr.map(function(ic){
@@ -136,7 +136,7 @@
       if(ic==="👑")return won?"👑":"💀";
       return "🟦";
     }).join("");
-    return "⚔️ Daily Crawl "+label+"\n"+(won?"Cleared · "+hpLeft+" HP left":"Died on day "+dayReached)+"\n"+squares+"\ncameronkozlin.com/crawl";
+    return "⚔️ Daily Crawl "+label+"\n"+(won?"Cleared · "+hpLeft+" HP left":"Died on day "+dayReached)+(level?" · Lv "+level:"")+"\n"+squares+"\ncameronkozlin.com/crawl";
   }
   function loadStore(){try{return JSON.parse(localStorage.getItem("dailyCrawlV1")||"{}")}catch(e){return{}}}
   function newRun(isPractice){practice=!!isPractice;
@@ -443,7 +443,7 @@
     if(!practice){var store=loadStore();store[key]={won:won,hp:Math.max(0,Math.round(hp)),day:day,atk:atk,lv:lv,path:path.join(""),build:buildNames};
       try{localStorage.setItem("dailyCrawlV1",JSON.stringify(store))}catch(e){}renderStatsLine();}
     el("shareBtn").onclick=function(){
-      var text=shareText(won,Math.round(hp),day,path);
+      var text=shareText(won,Math.round(hp),day,path,lv);
       if(navigator.share)navigator.share({text:text}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(text);
       el("shareBtn").textContent="Copied!";
@@ -471,7 +471,7 @@
       +'<div class="tile"><b>'+(prior.lv?"Lv "+prior.lv:"—")+'</b><span>Level</span></div>';
     el("tiles").hidden=false;el("shareBtn").hidden=false;
     el("shareBtn").onclick=function(){
-      var text=shareText(prior.won,prior.hp,prior.day,Array.from(prior.path));
+      var text=shareText(prior.won,prior.hp,prior.day,Array.from(prior.path),prior.lv);
       if(navigator.share)navigator.share({text:text}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(text);
       el("shareBtn").textContent="Copied!";};
