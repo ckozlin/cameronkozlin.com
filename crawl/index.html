@@ -54,15 +54,15 @@
   .next:active{transform:translateY(2px);box-shadow:0 2px 0 #3c7d49}
   .tiles{display:flex;gap:8px;margin-top:10px}
   .tile{flex:1;background:#212735;border:1px solid #333c4f;border-radius:12px;padding:10px 4px;text-align:center}
-  .tile b{font-size:20px;display:block}.tile span{font-size:11px;color:#9a9587;text-transform:uppercase}
+  .tile b{font-size:20px;display:block}.tile span{font-size:11px;color:#c9cfdd;text-transform:uppercase}
   .share{display:block;margin:12px auto 0;background:#e8b34b;color:#221a08;border:0;border-radius:999px;
     padding:11px 26px;font:inherit;font-weight:bold;cursor:pointer}
-  .practice{display:block;margin:10px auto 0;background:none;border:0;color:#9a9587;
+  .practice{display:block;margin:10px auto 0;background:none;border:0;color:#5f5138;
     text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
   [hidden]{display:none!important}
 
   #tiles .tile b{color:#fff}
-  #statsLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#8b93a7;text-align:center;margin-top:12px}
+  #statsLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#4a4232;text-align:center;margin-top:12px}
 </style>
 </head>
 <body class="fun-page">
@@ -415,68 +415,6 @@
     ]);
   }
 
-  function simBest(){
-    var prefs=[["poison","poison2","combo","lifesteal"],["lifesteal","power","combo","crit"],
-      ["combo","crit","critdmg","power"],["shield","thorns","vitality","wind"],
-      ["thorns","shield","vitality"],["crit","critdmg","power","combo"],[]];
-    var best=0;
-    for(var trial=0;trial<700;trial++){
-      var r=mulberry32(hashSeed("crawl-sim-"+key+"-"+trial));
-      var pref=prefs[trial%prefs.length];
-      var shp=100,smax=100,satk=12,sk={};
-      function has2(id){return sk[id]||0;}
-      function pick2(){
-        var pool=SKILLS.map(function(s2){return{id:s2.id,w:1+(has2(s2.id)?3:0)};});
-        var off=[];
-        for(var i=0;i<3;i++){var tot=pool.reduce(function(a,b){return a+b.w;},0),x=r()*tot;
-          for(var j=0;j<pool.length;j++){x-=pool[j].w;if(x<=0){off.push(pool[j].id);pool.splice(j,1);break;}}}
-        var c=pref.filter(function(x){return off.indexOf(x)>=0;})[0]||off[Math.floor(r()*3)];
-        sk[c]=has2(c)+1;
-        if(c==="vitality"){smax+=25;shp+=25;}
-        if(c==="power")satk+=5;
-      }
-      function fight2(dayNum,mult){
-        var ehp=Math.round((30+dayNum*16)*mult*(0.85+r()*0.3));
-        var eatk=Math.round((5+dayNum*2.4)*Math.min(mult,1.42)*(0.85+r()*0.3));
-        var poison=0;
-        for(var round=0;round<40;round++){
-          if(poison)ehp-=poison*(1+has2("poison2"));
-          if(ehp<=0)break;
-          var strikes=r()<0.3*has2("combo")?2:1;
-          for(var st=0;st<strikes;st++){
-            var a=satk*(shp<smax/2?1+0.25*has2("rage"):1);
-            var crit=r()<0.1+0.25*has2("crit")+0.05*has2("critdmg");
-            var dmg=a*(crit?(has2("critdmg")?3:2):1)*(0.85+r()*0.3);
-            ehp-=dmg;
-            if(has2("poison")){poison+=3*has2("poison");ehp-=3*has2("poison")*(1+has2("poison2"));}
-            if(has2("lifesteal"))shp=Math.min(smax,shp+dmg*0.5*(1-Math.pow(0.6,has2("lifesteal"))));
-            if(ehp<=0)break;
-          }
-          if(ehp<=0)break;
-          var taken=Math.max(1,eatk*Math.pow(0.85,has2("shield")));
-          shp-=taken;
-          if(has2("thorns"))ehp-=taken*0.8*(1-Math.pow(0.55,has2("thorns")))+2*has2("thorns");
-          if(shp<=0)return false;
-        }
-        if(shp<=0)return false;
-        shp=Math.min(smax,shp+8+r()*7+10*has2("wind"));
-        return true;
-      }
-      pick2();
-      var alive=true;
-      for(var d=1;d<=10&&alive;d++){
-        if(d===10){alive=fight2(10,1.85);break;}
-        if(d===5){pick2();continue;}
-        if(d===7){shp=Math.min(smax,shp+40);pick2();continue;}
-        if(d===9){shp=Math.min(smax,shp+45);continue;}
-        var elite=d>1&&shp>55&&r()<0.5;
-        alive=fight2(d,elite?1.7:(d===1?0.8:1));
-        if(alive){satk+=2;pick2();if(elite)pick2();}
-      }
-      if(alive&&shp>best)best=Math.round(shp);
-    }
-    return best;
-  }
   function finish(won){
     report(won?"cleared with "+Math.round(hp)+" HP":"died on day "+day);
     var buildNames=Object.keys(skills).map(function(id){
@@ -484,16 +422,13 @@
     }).join(", ")||"no skills";
     add(won?"<b class='good'>Crawl cleared!</b> "+Math.round(hp)+" HP left."
            :"<b class='bad'>Run over on day "+day+".</b> Build was: "+buildNames+".","card");
-    var bestHp=simBest();
     el("tiles").innerHTML=
       '<div class="tile"><b>'+(won?Math.round(hp)+" HP":"Day "+day)+'</b><span>'+(won?"Left standing":"Reached")+"</span></div>"+
       '<div class="tile"><b>'+atk+"</b><span>Attack</span></div>"+
-      '<div class="tile"><b>Lv '+lv+'</b><span>Level</span></div>'+
-      '<div class="tile"><b>'+bestHp+' HP</b><span>Best possible</span></div>'+
-      '<div class="tile"><b>'+(won&&bestHp?Math.round(100*hp/bestHp)+"%":"—")+'</b><span>Of best</span></div>';
+      '<div class="tile"><b>Lv '+lv+'</b><span>Level</span></div>';
     el("tiles").hidden=false;
     el("shareBtn").hidden=false;
-    if(!practice){var store=loadStore();store[key]={won:won,hp:Math.max(0,Math.round(hp)),day:day,atk:atk,lv:lv,path:path.join(""),build:buildNames,bestHp:bestHp};
+    if(!practice){var store=loadStore();store[key]={won:won,hp:Math.max(0,Math.round(hp)),day:day,atk:atk,lv:lv,path:path.join(""),build:buildNames};
       try{localStorage.setItem("dailyCrawlV1",JSON.stringify(store))}catch(e){}renderStatsLine();}
     el("shareBtn").onclick=function(){
       var text="Daily Crawl "+key+": "+(won?"cleared with "+Math.round(hp)+" HP":"died on day "+day)+
@@ -521,8 +456,8 @@
     add(prior.won?"<b class='good'>Crawl cleared!</b> "+prior.hp+" HP left.":"<b class='bad'>Run over on day "+prior.day+".</b> Build was: "+prior.build+".","card");
     add("Come back tomorrow for a new crawl.","card");
     el("tiles").innerHTML='<div class="tile"><b>'+(prior.won?prior.hp+" HP":"Day "+prior.day)+'</b><span>'+(prior.won?"Left standing":"Reached")+'</span></div>'
-      +'<div class="tile"><b>'+prior.bestHp+' HP</b><span>Best possible</span></div>'
-      +'<div class="tile"><b>'+(prior.won&&prior.bestHp?Math.round(100*prior.hp/prior.bestHp)+"%":"—")+'</b><span>Of best</span></div>';
+      +'<div class="tile"><b>'+(prior.atk||"—")+'</b><span>Attack</span></div>'
+      +'<div class="tile"><b>'+(prior.lv?"Lv "+prior.lv:"—")+'</b><span>Level</span></div>';
     el("tiles").hidden=false;el("shareBtn").hidden=false;
     el("shareBtn").onclick=function(){
       var text="Daily Crawl "+key+": "+(prior.won?"cleared with "+prior.hp+" HP":"died on day "+prior.day)+"\n"+prior.path+"\nBuild: "+prior.build+"\ncameronkozlin.com/crawl";
