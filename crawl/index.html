@@ -135,7 +135,9 @@
       if(ic==="🎁")return "🟨";
       if(ic==="👑")return won?"👑":"💀";
       return "🟦";
-    }).join("");
+    });
+    if(!won&&squares.length)squares[squares.length-1]="💀";
+    squares=squares.join("");
     return "⚔️ Daily Crawl "+label+"\n"+(won?"Cleared · "+hpLeft+" HP left":"Died on day "+dayReached)+(level?" · Lv "+level:"")+"\n"+squares+"\ncameronkozlin.com/crawl";
   }
   function loadStore(){try{return JSON.parse(localStorage.getItem("dailyCrawlV1")||"{}")}catch(e){return{}}}
