@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Daily Crawl — Cameron Kozlin</title>
+<link rel="stylesheet" href="/assets/fun.css">
+<style>
+  body.fun-page{font-family:"Times New Roman",Times,serif;color:#14213d}
+  .fun-page .page{max-width:640px}
+  .fun-page .inner{padding:14px 16px 18px}
+
+  body{margin:0;font-family:Verdana,sans-serif;background:#1b1e26;color:#ece7db}
+  .wrap{max-width:460px;margin:0 auto;padding:10px 12px 14px;display:flex;flex-direction:column;height:540px;box-sizing:border-box}
+  h1{font-size:23px;margin:4px 0 0;text-align:center;color:#e8b34b;letter-spacing:1px}
+  .date{text-align:center;color:#9a9587;font-size:13px;margin-bottom:8px}
+  .sticky{background:#1b1e26;padding:6px 0 4px;flex:none}
+  .statbar{display:flex;gap:6px;background:#4a3428;border-radius:10px;padding:7px}
+  .bar{height:16px;background:#e2d3ac;border-radius:999px;overflow:hidden;margin:5px 0 2px}
+  .bar>i{display:block;height:100%;border-radius:999px;transition:width .45s ease}
+  .bar .me{background:#58b368}.bar .foe{background:#d64545}
+  .fightlog{max-height:132px;overflow-y:auto;margin-top:6px;padding-right:4px}
+  .barlabel{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-top:8px}
+  .stat{flex:1;background:#241a12;border-radius:999px;padding:5px 8px;font-size:13px;
+    display:flex;justify-content:space-between;align-items:center}
+  .stat b{color:#fff}.stat span{color:#c9a86a;font-size:11px;font-weight:bold}
+  #build{margin-top:7px;font-size:12px;color:#9a9587;text-align:center;min-height:16px}
+  #build b{color:#e8b34b}
+  #log{margin-top:10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1;padding-right:2px}
+  .day{font-weight:bold;font-size:16px;margin-top:8px;display:flex;align-items:center;gap:10px}
+  .day:after{content:"";flex:1;border-top:1px solid #3a3f4d}
+  .card{background:#f6e8c8;color:#2b2118;border-radius:10px;padding:13px 14px;
+    font-size:15px;line-height:1.5;box-shadow:0 2px 0 #cbb98d}
+  .card .hl{color:#d96c2c;font-weight:bold}
+  .card .good{color:#2e7d32;font-weight:bold}
+  .card .bad{color:#c0392b;font-weight:bold}
+  .card .proc{color:#7b3fa0;font-weight:bold}
+  .reward{display:inline-block;background:#241a12;color:#ffd76a;border-radius:999px;
+    padding:3px 12px;font-weight:bold;font-size:13px;margin:6px 6px 0 0}
+  .reward.hp{color:#ff8f8f}.reward.atk{color:#9fd0ff}.reward.xp{color:#a8e063}
+  .choices{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .choice{background:#fff8e6;border:2px solid #d9c48f;border-radius:10px;padding:11px 13px;
+    font:inherit;text-align:left;cursor:pointer;color:#2b2118;width:100%}
+  .choice:active{border-color:#d96c2c}
+  .choice b{font-size:15px}.choice>span{display:block;font-size:13px;color:#5f5138;margin-top:2px}
+  .choice:disabled{opacity:.45}
+  .choice .tag{display:inline-block;background:#7b3fa0;color:#fff;border-radius:4px;font-size:10px;
+    padding:1px 6px;margin-left:6px;vertical-align:2px;text-transform:uppercase}
+  .next{display:block;width:78%;margin:14px auto 4px;background:#58b368;color:#fff;border:0;
+    border-radius:999px;padding:14px;font:inherit;font-size:19px;font-weight:bold;cursor:pointer;
+    box-shadow:0 4px 0 #3c7d49}
+  .next:active{transform:translateY(2px);box-shadow:0 2px 0 #3c7d49}
+  .tiles{display:flex;gap:8px;margin-top:10px}
+  .tile{flex:1;background:#212735;border:1px solid #333c4f;border-radius:12px;padding:10px 4px;text-align:center}
+  .tile b{font-size:20px;display:block}.tile span{font-size:11px;color:#9a9587;text-transform:uppercase}
+  .share{display:block;margin:12px auto 0;background:#e8b34b;color:#221a08;border:0;border-radius:999px;
+    padding:11px 26px;font:inherit;font-weight:bold;cursor:pointer}
+  .practice{display:block;margin:10px auto 0;background:none;border:0;color:#9a9587;
+    text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
+  [hidden]{display:none!important}
+
+  #statsLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#8b93a7;text-align:center;margin-top:12px}
+</style>
+</head>
+<body class="fun-page">
+<div class="page"><div class="window">
+  <div class="titlebar">
+    <span>Daily Crawl — Cameron Kozlin</span>
+    <span class="dots"><button type="button" data-egg="snake" aria-label="Minimize" title="Minimize">_</button><button type="button" data-egg="mines" aria-label="Maximize" title="Maximize">□</button><button type="button" data-egg="ttt" aria-label="Close" title="Close">×</button></span>
+  </div>
+  <div class="inner">
+    <div class="marquee" aria-hidden="true"><span>★ one crawl a day ★ same dungeon for everyone ★ ten days ★ kill the boss ★</span></div>
+  <nav class="fun-badges" aria-label="Fun pages" data-fun-nav data-page="daily"></nav>
+<script src="/assets/nav.js"></script>
+
+<div class="wrap">
+  <h1>DAILY CRAWL</h1>
+  <div class="date" id="dateLine"></div>
+  <div class="sticky"><div class="statbar">
+    <div class="stat"><span>❤️ HP</span><b id="hp">100</b></div>
+    <div class="stat"><span>⚔️ ATK</span><b id="atk">12</b></div>
+    <div class="stat"><span>⭐ LV</span><b id="lv">1</b></div>
+  </div>
+  <div id="build"></div></div>
+  <div id="log"></div>
+  <div class="tiles" id="tiles" hidden></div>
+  <button class="share" id="shareBtn" hidden>Share result</button>
+  <button class="practice" id="practiceBtn">practice run</button>
+  <div id="statsLine"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  function el(id){return document.getElementById(id);}
+  function hashSeed(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  var now=new Date();
+  var key=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+  el("dateLine").textContent=now.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+
+  var SKILLS=[
+    {id:"crit",icon:"💥",name:"Deadly Aim",tag:"crit",desc:"+25% crit chance. Crits deal double."},
+    {id:"critdmg",icon:"🎯",name:"Executioner",tag:"crit",desc:"+5% crit chance. Crits deal triple damage."},
+    {id:"poison",icon:"☠️",name:"Venom Edge",tag:"poison",desc:"Hits poison: +3 damage each round, stacking."},
+    {id:"poison2",icon:"🧪",name:"Toxic Bloom",tag:"poison",desc:"Poison ticks harder. Stacks."},
+    {id:"thorns",icon:"🌵",name:"Thornmail",tag:"thorns",desc:"Reflect damage taken, plus 2 per stack. Stacks diminish."},
+    {id:"lifesteal",icon:"🩸",name:"Bloodthirst",tag:"lifesteal",desc:"Heal 20% of damage dealt. Stacks diminish."},
+    {id:"combo",icon:"⚡",name:"Flurry",tag:"combo",desc:"30% chance to strike twice."},
+    {id:"shield",icon:"🛡️",name:"Stone Skin",tag:"shield",desc:"Take 15% less damage. Stacks."},
+    {id:"rage",icon:"🔥",name:"Berserker",tag:"rage",desc:"+25% attack below half HP, per stack."},
+    {id:"wind",icon:"🌬️",name:"Second Wind",tag:"sustain",desc:"Heal 10 HP after every fight."},
+    {id:"vitality",icon:"❤️",name:"Vitality",tag:"hp",desc:"+25 max HP, heal 25."},
+    {id:"power",icon:"💪",name:"Raw Power",tag:"atk",desc:"+5 attack."}
+  ];
+  var affix={id:"none"};
+  var MONSTERS=["Skeleton","Slime","Goblin","Mushroom","Bat Swarm","Stone Golem","Dark Knight","Spider","Ghost","Ogre"];
+  var EVENTS=[
+    {icon:"⛩️",name:"Shrine",hint:"trade HP for a skill",kind:"shrine"},
+    {icon:"🎲",name:"Gambler",hint:"coin flip: skill or pain",kind:"gamble"},
+    {icon:"💚",name:"Spring",hint:"heal some HP",kind:"heal"},
+    {icon:"🛒",name:"Merchant",hint:"choose one gift",kind:"shop"},
+    {icon:"🎁",name:"Chest",hint:"unknown loot",kind:"chest"}
+  ];
+
+  var rng,hp,maxHp,atk,gold,lv,xp,day,skills,path,practice=false;
+  function loadStore(){try{return JSON.parse(localStorage.getItem("dailyCrawlV1")||"{}")}catch(e){return{}}}
+  function newRun(isPractice){practice=!!isPractice;
+    rng=mulberry32(hashSeed(isPractice?("dungeon2-practice-"+Date.now()):("dungeon2-"+key)));
+    hp=100;maxHp=100;atk=12;gold=0;lv=1;xp=0;day=1;skills={};path=[];
+    el("log").innerHTML="";el("tiles").hidden=true;el("shareBtn").hidden=true;
+    renderStats();
+    var card0=add("Before you descend, <span class='hl'>choose a starting skill</span>. It shapes the whole crawl.","card");
+    skillPick(card0,null,false,function(){showDay();});
+  }
+  function has(id){return skills[id]||0;}
+  function report(extra){
+    try{
+      if(window.hatchWidget&&window.hatchWidget.setState){
+        window.hatchWidget.setState({day:day,hp:Math.round(hp),maxHp:maxHp,atk:atk,gold:gold,lv:lv,
+          skills:skills,path:path,result:extra||null});
+      }
+    }catch(e){}
+  }
+  function renderStats(){
+    el("hp").textContent=Math.max(0,Math.round(hp))+"/"+maxHp;
+    el("atk").textContent=atk;
+    el("lv").textContent=lv;
+    var names=Object.keys(skills).map(function(id){
+      var s=SKILLS.filter(function(x){return x.id===id;})[0];
+      return s.icon+" "+s.name+(skills[id]>1?" ×"+skills[id]:"");
+    });
+    el("build").innerHTML=names.length?"Build: <b>"+names.join(" · ")+"</b>":"";
+    report();
+  }
+  function add(html,cls){
+    var d=document.createElement("div");
+    if(cls)d.className=cls;
+    d.innerHTML=html;
+    el("log").appendChild(d);
+    setTimeout(function(){el("log").scrollTo({top:el("log").scrollHeight,behavior:"smooth"});},60);
+    return d;
+  }
+  function choices(card,items){
+    var box=document.createElement("div");box.className="choices";
+    items.forEach(function(item){
+      var b=document.createElement("button");b.className="choice";
+      if(item.disabled)b.disabled=true;
+      b.innerHTML="<b>"+item.title+"</b>"+(item.sub?"<span>"+item.sub+"</span>":"");
+      b.onclick=function(){box.remove();item.fn();};
+      box.appendChild(b);
+    });
+    card.appendChild(box);
+    setTimeout(function(){el("log").scrollTo({top:el("log").scrollHeight,behavior:"smooth"});},60);
+  }
+  function nextButton(label,fn){
+    var b=document.createElement("button");b.className="next";b.textContent=label;
+    b.onclick=function(){b.remove();fn();};
+    el("log").appendChild(b);
+    setTimeout(function(){el("log").scrollTo({top:el("log").scrollHeight,behavior:"smooth"});},60);
+  }
+  function monster(dayNum,mult){
+    return{name:MONSTERS[Math.floor(rng()*MONSTERS.length)],
+      ehp:Math.round((30+dayNum*16)*mult*(0.85+rng()*0.3)),
+      eatk:Math.round((5+dayNum*2.4)*Math.min(mult,1.42)*(0.85+rng()*0.3)),
+      gold:Math.round((10+dayNum*4)*mult*(0.8+rng()*0.5))};
+  }
+  function showDay(){
+    add("Day "+day+" of 10","day");
+    if(day===1){
+      var m=monster(day,0.8);
+      var card=add("You enter the crawl. A <span class='hl'>"+m.name+"</span> is already coming at you. No way around it.","card");
+      choices(card,[{title:"🔴 Fight the "+m.name,sub:m.ehp+" HP · hits for "+m.eatk+"",
+        fn:function(){path.push("🔴");fight(m,false);}}]);
+      return;
+    }
+    if(day===5){
+      path.push("🎁");var card2=add("A <span class='hl'>treasure room</span>. Whatever you take, it shapes the rest of the run.","card");
+      skillPick(card2,"Take one:");
+      return;
+    }
+    if(day===7){
+      var mm=monster(day,1);
+      var cardM=add("A <span class='hl'>merchant</span> has set up camp here. Spend, or push on?","card");
+      choices(cardM,[
+        {title:"🛒 Visit merchant",sub:"heal, sharpen, or learn a skill",fn:function(){path.push("🛒");shop();}},
+        {title:"🔴 Fight the "+mm.name,sub:mm.ehp+" HP · hits for "+mm.eatk+" · +XP",
+         fn:function(){path.push("🔴");fight(mm,false);}}
+      ]);
+      return;
+    }
+    if(day===9){
+      var card9=add("The boss is tomorrow. <span class='hl'>One last camp.</span>","card");
+      choices(card9,[
+        {title:"🔥 Rest by the fire",sub:"+45 HP",fn:function(){path.push("🔥");
+          hp=Math.min(maxHp,hp+45);renderStats();
+          add("You sleep. <span class='reward hp'>❤️ HP "+Math.round(hp)+"</span>","card");nextDay();}},
+        {title:"💪 Train through the night",sub:"+8 attack",fn:function(){path.push("💪");
+          atk+=8;renderStats();add("You train. <span class='reward'>⚔️ ATK "+atk+"</span>","card");nextDay();}},
+        {title:"🛒 Merchant's last gift",sub:"heal, sharpen, or learn a skill",fn:function(){path.push("🛒");shop(true);}}
+      ]);
+      return;
+    }
+    if(day===10){
+      var boss=monster(day,1.85);boss.name="Crawl Boss";
+      var card4=add("The final door. The <span class='hl'>Crawl Boss</span> has been waiting for you.","card");
+      choices(card4,[{title:"👑 Fight the Boss",sub:boss.ehp+" HP · hits for "+boss.eatk,
+        fn:function(){path.push("👑");fight(boss,true);}}]);
+      return;
+    }
+    // normal day: fight vs elite vs detour
+    var m2=monster(day,1),elite=monster(day,1.7);
+    var ev=EVENTS[Math.floor(rng()*EVENTS.length)];
+    var card5=add("The path splits. Something rustles ahead, and there's a detour.","card");
+    choices(card5,[
+      {title:"🔴 Fight the "+m2.name,sub:m2.ehp+" HP · hits for "+m2.eatk+" · +XP",
+       fn:function(){path.push("🔴");fight(m2,false);}},
+      {title:"👹 Elite "+elite.name,sub:elite.ehp+" HP · hits for "+elite.eatk+" + a skill",
+       fn:function(){path.push("👹");fight(elite,false,true);}},
+      {title:ev.icon+" Detour: "+ev.name,sub:ev.hint,fn:function(){path.push(ev.icon);event(ev);}}
+    ]);
+  }
+  function nextDay(){
+    nextButton(day>=10?"Finish":"Next Day",function(){
+      day++;
+      if(day>10){finish(true);return;}
+      showDay();
+    });
+  }
+  function fight(m,isBoss,isElite){
+    var card=add("⚔️ <b>"+m.name+"</b> — hits for "+m.eatk+"."+
+      "<div class='barlabel'><span>🔵 You</span><span class='mehp'></span></div>"+
+      "<div class='bar'><i class='me'></i></div>"+
+      "<div class='barlabel'><span>🔴 "+m.name+"</span><span class='foehp'></span></div>"+
+      "<div class='bar'><i class='foe'></i></div>"+
+      "<div class='fightlog'></div>","card");
+    var logEl=card.querySelector(".fightlog");
+    function bars(ehpNow){
+      card.querySelector(".me").style.width=Math.max(0,hp/maxHp*100)+"%";
+      card.querySelector(".foe").style.width=Math.max(0,ehpNow/m.ehp*100)+"%";
+      card.querySelector(".mehp").textContent=Math.max(0,Math.round(hp))+" / "+maxHp;
+      card.querySelector(".foehp").textContent=Math.max(0,ehpNow)+" / "+m.ehp;
+    }
+    var ehp=m.ehp,poison=0,round=0;bars(ehp);
+    var timer=setInterval(function(){
+      round++;
+      var lines=[];
+      if(poison>0){
+        var tick=poison*(1+has("poison2"));
+        ehp-=tick;lines.push("<span class='proc'>☠️ Poison ticks for "+tick+".</span>");
+      }
+      if(ehp>0){
+        var strikes=1;
+        if(has("combo")&&rng()<0.3*has("combo")){strikes=2;lines.push("<span class='proc'>⚡ Flurry! You strike twice.</span>");}
+        for(var s=0;s<strikes&&ehp>0;s++){
+          var dmg=atk;
+          if(has("rage")&&hp<maxHp/2)dmg=Math.round(dmg*(1+0.25*has("rage")));
+          var crit=rng()<0.1+0.25*has("crit")+0.05*has("critdmg");
+          if(crit)dmg*=has("critdmg")?3:2;
+          ehp-=(affix.id==='armored'?Math.ceil(dmg/2):dmg);
+          lines.push("You hit for <b>"+dmg+"</b>"+(crit?" <span class='proc'>💥 CRIT!</span>":"")+".");
+          if(has("poison")){
+            poison+=3*has("poison");
+            var ptick=4*has("poison")*(1+has("poison2"));
+            ehp-=ptick;
+            lines.push("<span class='proc'>☠️ Venom bites for "+ptick+".</span>");
+          }
+          if(has("lifesteal")&&hp<maxHp){
+            var heal=Math.round(dmg*0.5*(1-Math.pow(0.6,has("lifesteal")))*(affix.id==='withering'?0.5:1));
+            hp=Math.min(maxHp,hp+heal);
+            lines.push("<span class='proc'>🩸 Bloodthirst heals "+heal+".</span>");
+          }
+        }
+      }
+      if(ehp<=0){
+        clearInterval(timer);
+        var heart=Math.round((8+Math.floor(rng()*8)+(has("wind")?10*has("wind"):0))*(affix.id==='bountiful'?2:affix.id==='withering'?0.5:1));
+        hp=Math.min(maxHp,hp+heart);xp+=isElite?2:1;
+        lines.push("<b class='good'>Victory!</b>"+
+          "<br><span class='reward hp'>💚 HP +"+heart+"</span><span class='reward xp'>⭐ XP +"+(isElite?2:1)+"</span>");
+        logEl.innerHTML+="<br>"+lines.join("<br>");bars(ehp);logEl.scrollTop=logEl.scrollHeight;
+        renderStats();
+        afterFight(isBoss,isElite);
+        return;
+      }
+      var taken=Math.max(1,Math.round(m.eatk*(affix.id==='frenzied'?1.3:1)*Math.pow(0.85,has("shield"))));
+      hp-=taken;
+      lines.push(m.name+" hits you for <span class='bad'>"+taken+"</span>.");
+      if(has("thorns")){
+        var refl=Math.round(taken*0.8*(1-Math.pow(0.55,has("thorns")))+2*has("thorns"));
+        ehp-=refl;lines.push("<span class='proc'>🌵 Thorns reflect "+refl+".</span>");
+      }
+      logEl.innerHTML+="<br>"+lines.join("<br>");bars(ehp);logEl.scrollTop=logEl.scrollHeight;
+      renderStats();
+      if(hp<=0){
+        clearInterval(timer);
+        add("<b class='bad'>Defeat.</b> The "+m.name+" stands over you.","card");
+        finish(false);
+      }else if(ehp<=0){
+        clearInterval(timer);
+        var heart2=Math.round((8+Math.floor(rng()*8)+(has("wind")?10*has("wind"):0))*(affix.id==='bountiful'?2:affix.id==='withering'?0.5:1));
+        hp=Math.min(maxHp,hp+heart2);xp+=isElite?2:1;
+        add("<b class='good'>Victory</b> by thorns! <span class='reward hp'>💚 HP +"+heart2+"</span>","card");
+        renderStats();afterFight(isBoss,isElite);
+      }
+    },750);
+  }
+  function afterFight(isBoss,isElite){
+    if(isBoss){finish(hp>0);return;}
+    lv++;atk+=2;
+    if(isElite){
+      var card=add("The elite drops something powerful. <b>Take one skill:</b>","card");
+      skillPick(card,null,false,function(){
+        var card2=add("⭐ <b>Level "+lv+"!</b> Choose another skill:","card");
+        skillPick(card2,null,true);
+      });
+      return;
+    }
+    var card3=add("⭐ <b>Level "+lv+"!</b> Choose a skill:","card");
+    skillPick(card3,null,true);
+  }
+  function skillPick(card,label,advanceAfter,after){
+    var pool=SKILLS.slice(),picks=[];
+    for(var i=0;i<3;i++){
+      var weights=pool.map(function(sk){
+        var w=1;
+        if(has(sk.id))w+=2;
+        SKILLS.forEach(function(o){if(has(o.id)&&o.tag===sk.tag)w+=1;});
+        return w;
+      });
+      var total=weights.reduce(function(a,b){return a+b;},0),roll=rng()*total,idx=0;
+      while(roll>weights[idx]){roll-=weights[idx];idx++;}
+      picks.push(pool.splice(idx,1)[0]);
+    }
+    choices(card,picks.map(function(s){
+      return{title:s.icon+" "+s.name+"<span class='tag'>"+s.tag+"</span>"+
+        (has(s.id)?" <span style='color:#7a6a4f'>(owned ×"+has(s.id)+")</span>":""),
+        sub:s.desc,fn:function(){
+          skills[s.id]=(skills[s.id]||0)+1;
+          if(s.id==="vitality"){maxHp+=25;hp+=25;}
+          if(s.id==="power")atk+=5;
+          add("Learned <b>"+s.icon+" "+s.name+"</b>.","card");
+          renderStats();
+          if(after)after();else nextDay();
+        }};
+    }));
+  }
+  function detourLevel(){
+    lv++;atk+=2;
+    var card=add("⭐ <b>Level "+lv+"!</b> The detour taught you something. Choose a skill:","card");
+    skillPick(card,null,true);
+  }
+  function event(ev){
+    if(ev.kind==="heal"){
+      var heal=22+Math.floor(rng()*20);
+      hp=Math.min(maxHp,hp+heal);
+      add("You drink from the spring. <span class='reward hp'>❤️ HP "+Math.round(hp)+"</span>","card");
+      renderStats();detourLevel();
+    }
+    if(ev.kind==="chest"){
+      var g=14+Math.floor(rng()*20)+day*2;
+      if(rng()<0.5){atk+=4;add("Inside: a sharper blade. <span class='reward atk'>⚔️ ATK +4</span>","card");}
+      else{hp=Math.min(maxHp,hp+g);add("Inside: a tonic. <span class='reward hp'>💚 HP +"+g+"</span>","card");}
+      renderStats();detourLevel();
+    }
+    if(ev.kind==="shrine"){
+      var cost=16+Math.floor(rng()*12);
+      var card=add("The shrine wants <b>"+cost+" HP</b> for a skill.","card");
+      choices(card,[
+        {title:"⛩️ Pay "+cost+" HP",sub:"gain a skill",disabled:hp<=cost,fn:function(){
+          hp-=cost;renderStats();skillPick(add("<b>The shrine answers:</b>","card"),null,true);}},
+        {title:"Walk away",sub:"keep your blood",fn:function(){add("You walk on.","card");nextDay();}}
+      ]);
+    }
+    if(ev.kind==="gamble"){
+      var win=rng()<0.55;
+      if(win){add("Heads! The gambler bows. <b>Take a skill:</b>","card");
+        skillPick(el("log").lastChild,null,true);}
+      else{hp-=22;add("Tails. It costs you. <span class='reward hp'>❤️ HP −22</span>","card");
+        renderStats();if(hp<=0){finish(false);return;}nextDay();}
+    }
+    if(ev.kind==="shop")shop();
+  }
+  function shop(noLevel){
+    var card=add("\"Welcome, welcome. One gift, on the house.\"","card");
+    choices(card,[
+      {title:"💚 Healing draught",sub:"+40 HP",disabled:hp>=maxHp,
+       fn:function(){hp=Math.min(maxHp,hp+40);renderStats();if(noLevel)nextDay();else detourLevel();}},
+      {title:"⚔️ Sharpen blade",sub:"+8 attack",
+       fn:function(){atk+=8;renderStats();if(noLevel)nextDay();else detourLevel();}},
+      {title:"📜 Mysterious scroll",sub:"learn a skill",
+       fn:function(){skillPick(add("<b>The scroll unravels:</b>","card"),null,false,function(){if(noLevel)nextDay();else detourLevel();});}}
+    ]);
+  }
+
+  function simBest(){
+    var prefs=[["poison","poison2","combo","lifesteal"],["lifesteal","power","combo","crit"],
+      ["combo","crit","critdmg","power"],["shield","thorns","vitality","wind"],
+      ["thorns","shield","vitality"],["crit","critdmg","power","combo"],[]];
+    var best=0;
+    for(var trial=0;trial<700;trial++){
+      var r=mulberry32(hashSeed("crawl-sim-"+key+"-"+trial));
+      var pref=prefs[trial%prefs.length];
+      var shp=100,smax=100,satk=12,sk={};
+      function has2(id){return sk[id]||0;}
+      function pick2(){
+        var pool=SKILLS.map(function(s2){return{id:s2.id,w:1+(has2(s2.id)?3:0)};});
+        var off=[];
+        for(var i=0;i<3;i++){var tot=pool.reduce(function(a,b){return a+b.w;},0),x=r()*tot;
+          for(var j=0;j<pool.length;j++){x-=pool[j].w;if(x<=0){off.push(pool[j].id);pool.splice(j,1);break;}}}
+        var c=pref.filter(function(x){return off.indexOf(x)>=0;})[0]||off[Math.floor(r()*3)];
+        sk[c]=has2(c)+1;
+        if(c==="vitality"){smax+=25;shp+=25;}
+        if(c==="power")satk+=5;
+      }
+      function fight2(dayNum,mult){
+        var ehp=Math.round((30+dayNum*16)*mult*(0.85+r()*0.3));
+        var eatk=Math.round((5+dayNum*2.4)*Math.min(mult,1.42)*(0.85+r()*0.3));
+        var poison=0;
+        for(var round=0;round<40;round++){
+          if(poison)ehp-=poison*(1+has2("poison2"));
+          if(ehp<=0)break;
+          var strikes=r()<0.3*has2("combo")?2:1;
+          for(var st=0;st<strikes;st++){
+            var a=satk*(shp<smax/2?1+0.25*has2("rage"):1);
+            var crit=r()<0.1+0.25*has2("crit")+0.05*has2("critdmg");
+            var dmg=a*(crit?(has2("critdmg")?3:2):1)*(0.85+r()*0.3);
+            ehp-=dmg;
+            if(has2("poison")){poison+=3*has2("poison");ehp-=3*has2("poison")*(1+has2("poison2"));}
+            if(has2("lifesteal"))shp=Math.min(smax,shp+dmg*0.5*(1-Math.pow(0.6,has2("lifesteal"))));
+            if(ehp<=0)break;
+          }
+          if(ehp<=0)break;
+          var taken=Math.max(1,eatk*Math.pow(0.85,has2("shield")));
+          shp-=taken;
+          if(has2("thorns"))ehp-=taken*0.8*(1-Math.pow(0.55,has2("thorns")))+2*has2("thorns");
+          if(shp<=0)return false;
+        }
+        if(shp<=0)return false;
+        shp=Math.min(smax,shp+8+r()*7+10*has2("wind"));
+        return true;
+      }
+      pick2();
+      var alive=true;
+      for(var d=1;d<=10&&alive;d++){
+        if(d===10){alive=fight2(10,1.85);break;}
+        if(d===5){pick2();continue;}
+        if(d===7){shp=Math.min(smax,shp+40);pick2();continue;}
+        if(d===9){shp=Math.min(smax,shp+45);continue;}
+        var elite=d>1&&shp>55&&r()<0.5;
+        alive=fight2(d,elite?1.7:(d===1?0.8:1));
+        if(alive){satk+=2;pick2();if(elite)pick2();}
+      }
+      if(alive&&shp>best)best=Math.round(shp);
+    }
+    return best;
+  }
+  function finish(won){
+    report(won?"cleared with "+Math.round(hp)+" HP":"died on day "+day);
+    var buildNames=Object.keys(skills).map(function(id){
+      return SKILLS.filter(function(x){return x.id===id;})[0].name;
+    }).join(", ")||"no skills";
+    add(won?"<b class='good'>Crawl cleared!</b> "+Math.round(hp)+" HP left."
+           :"<b class='bad'>Run over on day "+day+".</b> Build was: "+buildNames+".","card");
+    var bestHp=simBest();
+    el("tiles").innerHTML=
+      '<div class="tile"><b>'+(won?Math.round(hp)+" HP":"Day "+day)+'</b><span>'+(won?"Left standing":"Reached")+"</span></div>"+
+      '<div class="tile"><b>'+atk+"</b><span>Attack</span></div>"+
+      '<div class="tile"><b>Lv '+lv+'</b><span>Level</span></div>'+
+      '<div class="tile"><b>'+bestHp+' HP</b><span>Best possible</span></div>'+
+      '<div class="tile"><b>'+(won&&bestHp?Math.round(100*hp/bestHp)+"%":"—")+'</b><span>Of best</span></div>';
+    el("tiles").hidden=false;
+    el("shareBtn").hidden=false;
+    if(!practice){var store=loadStore();store[key]={won:won,hp:Math.round(hp),day:day,path:path.join(""),build:buildNames,bestHp:bestHp};
+      try{localStorage.setItem("dailyCrawlV1",JSON.stringify(store))}catch(e){}renderStatsLine();}
+    el("shareBtn").onclick=function(){
+      var text="Daily Crawl "+key+": "+(won?"cleared with "+Math.round(hp)+" HP":"died on day "+day)+
+        "\n"+path.join("")+"\nBuild: "+buildNames+"\ncameronkozlin.com/crawl";
+      if(navigator.share)navigator.share({text:text}).catch(function(){});
+      else if(navigator.clipboard)navigator.clipboard.writeText(text);
+      el("shareBtn").textContent="Copied!";
+    };
+  }
+  function renderStatsLine(){
+    var store=loadStore(),days=Object.keys(store).sort();
+    if(!days.length){el("statsLine").textContent="";return;}
+    var cleared=days.filter(function(d){return store[d].won}).length;
+    var streak=0,d=new Date();
+    for(;;){var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      if(store[k]){streak++;d.setDate(d.getDate()-1);}else if(streak===0&&k===key){d.setDate(d.getDate()-1);}else break;}
+    el("statsLine").textContent="Played "+days.length+" · Cleared "+cleared+" · Streak "+streak;
+  }
+  el("practiceBtn").onclick=function(){newRun(true);};
+  renderStatsLine();
+  var prior=loadStore()[key];
+  if(prior){
+    hp=prior.hp;day=prior.day;atk=0;lv=0;skills={};path=prior.path.split("");
+    el("log").innerHTML="";
+    add(prior.won?"<b class='good'>Crawl cleared!</b> "+prior.hp+" HP left.":"<b class='bad'>Run over on day "+prior.day+".</b> Build was: "+prior.build+".","card");
+    add("Come back tomorrow for a new crawl.","card");
+    el("tiles").innerHTML='<div class="tile"><b>'+(prior.won?prior.hp+" HP":"Day "+prior.day)+'</b><span>'+(prior.won?"Left standing":"Reached")+'</span></div>'
+      +'<div class="tile"><b>'+prior.bestHp+' HP</b><span>Best possible</span></div>'
+      +'<div class="tile"><b>'+(prior.won&&prior.bestHp?Math.round(100*prior.hp/prior.bestHp)+"%":"—")+'</b><span>Of best</span></div>';
+    el("tiles").hidden=false;el("shareBtn").hidden=false;
+    el("shareBtn").onclick=function(){
+      var text="Daily Crawl "+key+": "+(prior.won?"cleared with "+prior.hp+" HP":"died on day "+prior.day)+"\n"+prior.path+"\nBuild: "+prior.build+"\ncameronkozlin.com/crawl";
+      if(navigator.share)navigator.share({text:text}).catch(function(){});
+      else if(navigator.clipboard)navigator.clipboard.writeText(text);
+      el("shareBtn").textContent="Copied!";};
+    el("hp").textContent=prior.hp;el("atk").textContent="—";el("lv").textContent="—";
+  }else newRun(false);
+})();
+</script>
+
+  </div>
+</div></div>
+<script src="/assets/games.js"></script>
+</body>
+</html>
