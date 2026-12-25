@@ -61,6 +61,7 @@
     text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
   [hidden]{display:none!important}
 
+  #tiles .tile b{color:#fff}
   #statsLine{font-family:Verdana,Geneva,sans-serif;font-size:13px;color:#8b93a7;text-align:center;margin-top:12px}
 </style>
 </head>
@@ -492,7 +493,7 @@
       '<div class="tile"><b>'+(won&&bestHp?Math.round(100*hp/bestHp)+"%":"—")+'</b><span>Of best</span></div>';
     el("tiles").hidden=false;
     el("shareBtn").hidden=false;
-    if(!practice){var store=loadStore();store[key]={won:won,hp:Math.round(hp),day:day,path:path.join(""),build:buildNames,bestHp:bestHp};
+    if(!practice){var store=loadStore();store[key]={won:won,hp:Math.max(0,Math.round(hp)),day:day,atk:atk,lv:lv,path:path.join(""),build:buildNames,bestHp:bestHp};
       try{localStorage.setItem("dailyCrawlV1",JSON.stringify(store))}catch(e){}renderStatsLine();}
     el("shareBtn").onclick=function(){
       var text="Daily Crawl "+key+": "+(won?"cleared with "+Math.round(hp)+" HP":"died on day "+day)+
@@ -528,7 +529,7 @@
       if(navigator.share)navigator.share({text:text}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(text);
       el("shareBtn").textContent="Copied!";};
-    el("hp").textContent=prior.hp;el("atk").textContent="—";el("lv").textContent="—";
+    el("hp").textContent=Math.max(0,prior.hp);el("atk").textContent=prior.atk||"—";el("lv").textContent=prior.lv||"—";el("build").textContent=prior.build||"";
   }else newRun(false);
 })();
 </script>
