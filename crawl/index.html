@@ -126,6 +126,18 @@
   ];
 
   var rng,hp,maxHp,atk,gold,lv,xp,day,skills,path,practice=false;
+  function shareText(won,hpLeft,dayReached,pathArr){
+    var d=new Date(key+"T12:00:00");
+    var label=d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+    var squares=pathArr.map(function(ic){
+      if(ic==="🔴")return "🟥";
+      if(ic==="👹")return "🟪";
+      if(ic==="🎁")return "🟨";
+      if(ic==="👑")return won?"👑":"💀";
+      return "🟦";
+    }).join("");
+    return "⚔️ Daily Crawl "+label+"\n"+(won?"Cleared · "+hpLeft+" HP left":"Died on day "+dayReached)+"\n"+squares+"\ncameronkozlin.com/crawl";
+  }
   function loadStore(){try{return JSON.parse(localStorage.getItem("dailyCrawlV1")||"{}")}catch(e){return{}}}
   function newRun(isPractice){practice=!!isPractice;
     rng=mulberry32(hashSeed(isPractice?("dungeon2-practice-"+Date.now()):("dungeon2-"+key)));
@@ -431,8 +443,7 @@
     if(!practice){var store=loadStore();store[key]={won:won,hp:Math.max(0,Math.round(hp)),day:day,atk:atk,lv:lv,path:path.join(""),build:buildNames};
       try{localStorage.setItem("dailyCrawlV1",JSON.stringify(store))}catch(e){}renderStatsLine();}
     el("shareBtn").onclick=function(){
-      var text="Daily Crawl "+key+": "+(won?"cleared with "+Math.round(hp)+" HP":"died on day "+day)+
-        "\n"+path.join("")+"\nBuild: "+buildNames+"\ncameronkozlin.com/crawl";
+      var text=shareText(won,Math.round(hp),day,path);
       if(navigator.share)navigator.share({text:text}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(text);
       el("shareBtn").textContent="Copied!";
@@ -460,7 +471,7 @@
       +'<div class="tile"><b>'+(prior.lv?"Lv "+prior.lv:"—")+'</b><span>Level</span></div>';
     el("tiles").hidden=false;el("shareBtn").hidden=false;
     el("shareBtn").onclick=function(){
-      var text="Daily Crawl "+key+": "+(prior.won?"cleared with "+prior.hp+" HP":"died on day "+prior.day)+"\n"+prior.path+"\nBuild: "+prior.build+"\ncameronkozlin.com/crawl";
+      var text=shareText(prior.won,prior.hp,prior.day,Array.from(prior.path));
       if(navigator.share)navigator.share({text:text}).catch(function(){});
       else if(navigator.clipboard)navigator.clipboard.writeText(text);
       el("shareBtn").textContent="Copied!";};
